@@ -18,8 +18,8 @@ Planning: milestone, 24/02/2026, 1d
 Mi-Projet: milestone, 07/04/2026, 18/04/2026
 Fin de projet: 22/06/2026, 26/06/2026
 section Étudiants
- Introductory Exploration          :a1, 2026-02-11, 13d
- Advanced Exploration          :a2, 2026-02-26, 16d
+ Introductory Exploration:a1, 2026-02-11, 13d
+ Advanced Exploration:a2, 2026-02-26, 16d
 section COPIL/Étudiants
 Audit P2P: milestone, 22/05/2026, 1d
 section COPIL
