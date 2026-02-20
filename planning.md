@@ -38,7 +38,7 @@ Présentation Hall: milestone, 26/06/2026, 1d
 
 ## Exploration (11/02 - 27/02)
 
-### 11/02: [PyTorch Tutorial](https://docs.pytorch.org/tutorials/beginner/basics/intro.html), [MIT DeepLearning Course](https://introtodeeplearning.com/2025/index.html), [Illustrated transformer](https://jalammar.github.io/illustrated-transformer/)
+#### 11/02: [PyTorch Tutorial](https://docs.pytorch.org/tutorials/beginner/basics/intro.html), [MIT DeepLearning Course](https://introtodeeplearning.com/2025/index.html), [Illustrated transformer](https://jalammar.github.io/illustrated-transformer/)
 
-### 20/02: [Diffusion models](https://youtu.be/T0Qxzf0eaio?si=euvikvQOcyiTBP3g), [Self supervised learning](https://www.youtube.com/watch?v=s6xh6oKq1C0), [Tora paper](https://openaccess.thecvf.com/content/CVPR2025/papers/Zhang_Tora_Trajectory-oriented_Diffusion_Transformer_for_Video_Generation_CVPR_2025_paper.pdf)
+#### 20/02: [Diffusion models](https://youtu.be/T0Qxzf0eaio?si=euvikvQOcyiTBP3g), [Self supervised learning](https://www.youtube.com/watch?v=s6xh6oKq1C0), [Tora paper](https://openaccess.thecvf.com/content/CVPR2025/papers/Zhang_Tora_Trajectory-oriented_Diffusion_Transformer_for_Video_Generation_CVPR_2025_paper.pdf)
 
