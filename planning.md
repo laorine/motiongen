@@ -18,14 +18,14 @@ Planning: milestone, 24/02/2026, 1d
 Mi-Projet: milestone, 07/04/2026, 18/04/2026
 Fin de projet: 22/06/2026, 26/06/2026
 section Étudiants
- Meeting:m1, 2026-02-11, 1d
- Introductory Exploration:a1, 2026-02-11, 13d
- Meeting:m2, 2026-02-20, 1d
- Advanced Exploration:a2, 2026-02-26, 16d
- Meeting:m3, 2026-02-26, 1d
- Model testing: a3, 2026-03-14, 12d
- Improving model: a4, 2026-03-27, 50d
- Online meeting: m4, 2026-04-24, 1d
+ Meeting:m1, 11/02/2026, 1d
+ Meeting:m2, 20/02/2026, 1d
+ Introductory Exploration:a1, 11/02/2026, 25/02/2026
+ Meeting:m3, 26/02/2026, 1d
+ Advanced Exploration:a2, 26/02/2026, 13/03/2026
+ Model testing: a3, 14/03/2026, 26/03/2026
+ Meeting: m4, 24/04/2026, 1d
+ Improving model: a4, 27/03/2026, 50d
 
 section COPIL/Étudiants
 Audit P2P: milestone, 22/05/2026, 1d
