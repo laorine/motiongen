@@ -17,6 +17,7 @@ section Encadrant-Tuteur
 Planning: milestone, 24/02/2026, 1d
 Mi-Projet: milestone, 07/04/2026, 18/04/2026
 Fin de projet: 22/06/2026, 26/06/2026
+
 section Étudiants
  Meeting:m1, 11/02/2026, 1d
  Meeting:m2, 20/02/2026, 1d
@@ -26,6 +27,7 @@ section Étudiants
  Model testing: a3, 14/03/2026, 26/03/2026
  Meeting: m4, 24/04/2026, 1d
  Improving model: a4, 27/03/2026, 50d
+ Checkpoint : milestone, 15/05/2026, 1d
 
 section COPIL/Étudiants
 Audit P2P: milestone, 22/05/2026, 1d
@@ -59,14 +61,12 @@ Présentation Hall: milestone, 26/06/2026, 1d
 #### 26/02 - 13/03: [Tora paper](https://openaccess.thecvf.com/content/CVPR2025/papers/Zhang_Tora_Trajectory-oriented_Diffusion_Transformer_for_Video_Generation_CVPR_2025_paper.pdf)
 
 ## Testing model and signals (14/03 - 26/03)
+#### Either we continue with the Tora paper or we change to a new paper/model - to be decided with Ms.Messaoud
+
+#### Testing failure cases, small modifications of control signals
 
 ## Improving model (27/03 - 15/05)
+#### Trying to improve interactions with different objects
 
-#### 24/04: Online meeting
-
-#### 26/02: Meeting with Ms. Messaoud
-
-#### 26/02 - 13/03: [Tora paper](https://openaccess.thecvf.com/content/CVPR2025/papers/Zhang_Tora_Trajectory-oriented_Diffusion_Transformer_for_Video_Generation_CVPR_2025_paper.pdf)
-
-
-
+#### 24/04: Online meeting because of holiday and exam session
+#### 15/05 : Checkpoint to decide if we want to do a little bit of fine tuning
