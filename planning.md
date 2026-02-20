@@ -18,7 +18,8 @@ Planning: milestone, 24/02/2026, 1d
 Mi-Projet: milestone, 07/04/2026, 18/04/2026
 Fin de projet: 22/06/2026, 26/06/2026
 section Étudiants
- Exploration          :a1, 2026-02-13, 14d
+ Introductory Exploration          :a1, 2026-02-11, 13d
+ Advanced Exploration          :a2, 2026-02-26, 16d
 section COPIL/Étudiants
 Audit P2P: milestone, 22/05/2026, 1d
 section COPIL
@@ -36,7 +37,7 @@ Présentation Hall: milestone, 26/06/2026, 1d
 ```
 # Details
 
-## Introductory Exploration (11/02 - 27/02)
+## Introductory Exploration (11/02 - 25/02)
 
 #### 11/02: Meeting with Ms. Messaoud
 
@@ -44,13 +45,13 @@ Présentation Hall: milestone, 26/06/2026, 1d
 
 #### 20/02: Meeting with Ms. Messaoud
 
-#### 20/02 - 27/02: [Diffusion models](https://youtu.be/T0Qxzf0eaio?si=euvikvQOcyiTBP3g), [Self supervised learning](https://www.youtube.com/watch?v=s6xh6oKq1C0)
+#### 20/02 - 25/02: [Diffusion models](https://youtu.be/T0Qxzf0eaio?si=euvikvQOcyiTBP3g), [Self supervised learning](https://www.youtube.com/watch?v=s6xh6oKq1C0)
+
+## Advanced Exploration (26/02 - 13/03)
 
 #### 26/02: Meeting with Ms. Messaoud
 
-## Advanced Exploration (27/02 - 13/03)
-
-#### 27/02 - 13/03: [Tora paper](https://openaccess.thecvf.com/content/CVPR2025/papers/Zhang_Tora_Trajectory-oriented_Diffusion_Transformer_for_Video_Generation_CVPR_2025_paper.pdf)
+#### 26/02 - 13/03: [Tora paper](https://openaccess.thecvf.com/content/CVPR2025/papers/Zhang_Tora_Trajectory-oriented_Diffusion_Transformer_for_Video_Generation_CVPR_2025_paper.pdf)
 
 
 
