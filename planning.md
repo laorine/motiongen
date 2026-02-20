@@ -24,7 +24,7 @@ section Étudiants
  Advanced Exploration:a2, 2026-02-26, 16d
  Meeting:m3, 2026-02-26, 1d
  Model testing: a3, 2026-03-14, 12d
- Improving model: a4, 2026-03-15, 50d
+ Improving model: a4, 2026-03-27, 50d
  Online meeting: m4, 2026-04-24, 1d
 
 section COPIL/Étudiants
