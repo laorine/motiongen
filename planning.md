@@ -23,6 +23,9 @@ section Étudiants
  Meeting:m2, 2026-02-20, 1d
  Advanced Exploration:a2, 2026-02-26, 16d
  Meeting:m3, 2026-02-26, 1d
+ Model testing: a3, 2026-03-14, 12d
+ Improving model: a4, 2026-03-15, 50d
+ Online meeting: m4, 2026-04-24, 1d
 
 section COPIL/Étudiants
 Audit P2P: milestone, 22/05/2026, 1d
@@ -52,6 +55,14 @@ Présentation Hall: milestone, 26/06/2026, 1d
 #### 20/02 - 25/02: [Diffusion models](https://youtu.be/T0Qxzf0eaio?si=euvikvQOcyiTBP3g), [Self supervised learning](https://www.youtube.com/watch?v=s6xh6oKq1C0)
 
 ## Advanced Exploration (26/02 - 13/03)
+
+#### 26/02 - 13/03: [Tora paper](https://openaccess.thecvf.com/content/CVPR2025/papers/Zhang_Tora_Trajectory-oriented_Diffusion_Transformer_for_Video_Generation_CVPR_2025_paper.pdf)
+
+## Testing model and signals (14/03 - 26/03)
+
+## Improving model (27/03 - 15/05)
+
+#### 24/04: Online meeting
 
 #### 26/02: Meeting with Ms. Messaoud
 
