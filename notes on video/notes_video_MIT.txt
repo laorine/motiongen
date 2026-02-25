@@ -1,0 +1,140 @@
+Just some notes on the first 5 videos of the MIT at https://www.youtube.com/watch?v=alfdI7S6wCY&list=PLtBw6njQRU-rwp5__7C0oIVt26ZgjG9NI&index=3
+
+
+
+I) Introduction to deep learning
+
+dense layer : every input is linked to every output
+
+computing the gradient -> backpropagation
+
+to not overfit or underfit : use regularization
+
+regularization 1 : dropout :
+set some node at 0, so it forces the network to not rely on a sigle node
+
+regularization 2 : early stopping
+stop training when the testing loss begin to increase (the training loss can decrease without the testing loss decreasing)
+
+
+
+II) RNN
+
+
+
+III) CNN
+
+Goal -> understanding the image
+
+deep learning -> find itself the unique feature of an image (contrairement au machine learning où l'humain doit le faire à la main)
+
+Connecter des carrés de NxN pixel à un neuron (qui n'est pas connecté aux autres pixels, ce n'est plus des dense layers)
+(faire une convolution en fait juste)
+
+good for classification
+
+object detection : RCNN learn region proposal -> propose box -> CNN classify
+
+classification for every pixel
+
+
+
+IV) VAE and GANs
+
+Unsupervised
+
+latent variable : underlying features (goal : extract them)
+-> use of autoencoders : to encode in a intelligent way the data (kind of a compression)
+input : data
+output : low dimension data "encoded" (most important features extracted)
+
+decoder : AI that take the encoded data and output the original data
+
+VAE : Variational Autoencoders
+not deteministic
+loss function = reconstruction loss (difference between original data and reconstructed data) + regularization term (guess on what the distribution should look like)
+
+regularization : KL-divergence : distance between 2 distributions
+regularization : we want continuity and completness (meaningful content)
+
+GANs : Generative Adversrial Networks
+-> goal : generate new data instance, not exactly the one that we get in input but still similar
+approximate distribution
+2 neural networks : a generator and a discriminator
+
+discriminator : try to guess what is real and what is fake (created by the generator)
+generator : try to create data that the discriminator thinks is real 
+
+in fact the generator takes random noise as input
+
+first : train discriminator
+then : train generator
+then : train discriminator
+then : train generator
+...
+
+They both help each other to become better tour à tour
+
+(CycleGANs : instead of noise, generator take real data)
+
+
+
+V) Reinforcement learning
+ 
+supervised : x data, y label, train to associate x to y
+unsupervised : x data, train to learn the structure
+reinforcement : get state, have to interact with environment to get "better" state
+
+agent, environment, actions between
+
+reward function
+Q-function : take a state and an action and output the expected reward 
+
+Since we try to choose the best action : we use the Q-function on every action available
+
+policy learning : take a state, return best action
+
+Finding the best Q-function : hard
+make an the Q-function an AI
+
+stop at 24:36
+
+
+
+
+
+
+
+
+
+VAE
+generate image video ...
+more basic
+training then inference
+1st learn the weight 
+network : encoder compress image then decoder take the descontruct image and recontrusct it, so the decoder will generate an image
+when do compression : map input image to a gaussian distribution, then apply decoder. possible to do multiple gaussian. Use convolution, transformers whatever
+
+GANs 
+more complicated
+encoders, decoders, and a discriminator (that is also 
+encode image, tzke representation then generate image,
+original image and generated image and dicriminator try to guess the real one. kind of a loss function. so the generator, try to reconstruct the image and make a realistic image at the same time.
+
+diffusion models
+advanced
+original image -> apply distorsion (adding noise) with a certain strength
+make a network which try to reconstruct the original 
+multiple step of denoising, but that is not really denoising
+thats unconditional diffusion
+but you can add classification to impose what kind of image you want to get
+
+start from noise,, an image and a trajectory
+-> generate a video
+
+fine tuning, adapted signals, condition of the models, analysing the model
+detect failure cases
+improve with multiple agents
+
+auto regressive is better for images, diffusion is better for video.
+
