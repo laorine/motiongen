@@ -20,7 +20,11 @@ stop training when the testing loss begin to increase (the training loss can dec
 
 II) RNN
 
-
+Introducing a gradually updated state "ht" ,that is a function of the input layer and the previous state, to give an output by recurrence.
+Limitation:
+- Encoding bottleneck (finished dimension)
+- Slow (lot of computationnal operations), no parallelization
+- Not long memory
 
 III) CNN
 
@@ -33,7 +37,7 @@ Connecter des carrés de NxN pixel à un neuron (qui n'est pas connecté aux aut
 
 good for classification
 
-object detection : RCNN learn region proposal -> propose box -> CNN classify
+object detection : R-CNN learn region proposal -> propose box -> CNN classify
 
 classification for every pixel
 
