@@ -4,7 +4,7 @@
 First meeting with Ms. Messaoud
 
 #### Week 1 (13/02 - 20/02)
-- Everyone : Get familiar with the fundamental concepts behind video diffusion models : [introduction to Deep Learning](https://introtodeeplearning.com/2025/index.html), [Transformers](https://jalammar.github.io/illustrated-transformer/) and video diffusion models.
+- Everyone : Get familiar with the fundamental concepts behind video diffusion models : [introduction to Deep Learning from the MIT](https://introtodeeplearning.com/2025/index.html), [Transformers](https://jalammar.github.io/illustrated-transformer/) and video diffusion models.
 
 #### 20/02
 - Nadir: Mise à jour PLANNING.md
@@ -13,10 +13,16 @@ First meeting with Ms. Messaoud
 - Maximilien : followed the Python PyTorch tutorial at https://docs.pytorch.org/tutorials/beginner/basics/intro.html
 
 #### 13/03
-- Meeting to answer questions and plan the reading of the article (the article in question : https://openaccess.thecvf.com/content/CVPR2025/papers/Zhang_Tora_Trajectory-oriented_Diffusion_Transformer_for_Video_Generation_CVPR_2025_paper.pdf)
+- Meeting to answer questions and plan the reading of the article https://openaccess.thecvf.com/content/CVPR2025/papers/Zhang_Tora_Trajectory-oriented_Diffusion_Transformer_for_Video_Generation_CVPR_2025_paper.pdf
 
 #### 13/03 - 19/03
-- Everyone : detailed reading of the article and preparation of article presentations
+- Everyone : detailed reading of the article and preparation of article presentations on questions such as :
+- - Precise problem statement. input? output?
+- - Detailed explanation of proposed method. 
+- - Experiment: what is the dataset, evaluation metrics. Any ideas about what is left to do?
+
+
+
 
 
 
