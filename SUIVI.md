@@ -9,4 +9,15 @@ First meeting with Ms. Messaoud
 #### 20/02
 - Nadir: Mise à jour PLANNING.md
 
+#### 20/02 - 13/03
+- Maximilien : followed the Python PyTorch tutorial at https://docs.pytorch.org/tutorials/beginner/basics/intro.html
+
+#### 13/03
+- Meeting to answer questions and plan the reading of the article (the article in question : https://openaccess.thecvf.com/content/CVPR2025/papers/Zhang_Tora_Trajectory-oriented_Diffusion_Transformer_for_Video_Generation_CVPR_2025_paper.pdf)
+
+#### 13/03 - 19/03
+- Everyone : detailed reading of the article and preparation of article presentations
+
+
+
 
