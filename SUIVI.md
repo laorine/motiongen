@@ -17,6 +17,9 @@ First meeting with Ms. Messaoud
 - Meeting to answer questions and plan the reading of the article https://openaccess.thecvf.com/content/CVPR2025/papers/Zhang_Tora_Trajectory-oriented_Diffusion_Transformer_for_Video_Generation_CVPR_2025_paper.pdf
 
 #### 13/03 - 19/03
+
+- Salim: started reading the Tora paper in order to present it.
+
 - Everyone : detailed reading of the article and preparation of article presentations on questions such as :
 - - Precise problem statement. input? output?
 - - Detailed explanation of proposed method. 
