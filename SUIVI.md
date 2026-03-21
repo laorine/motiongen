@@ -25,6 +25,14 @@ First meeting with Ms. Messaoud
 - - Detailed explanation of proposed method. 
 - - Experiment: what is the dataset, evaluation metrics. Any ideas about what is left to do?
 
+#### 19/03:
+- Everyone: - Provided our presentation in front of Ms.Messaoud.
+            - Tried to generate our first video from a prompt with the tora model after beeing provided an acces to GPUs in a remote machine by Ms.Messaoud and cloning in it the tora github repository.
+
+
+#### 21/03:
+- Salim: Tried unsuccessfully to debug our virtual environment in order to generate our first video after noticing a versioning problem between the Pytorch and Intel MKL libraries.
+
 
 
 
