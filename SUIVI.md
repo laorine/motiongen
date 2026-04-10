@@ -43,7 +43,7 @@ We realised that the space in the root is 98% used. We moved to another folder c
 #### 10/04:
 Ms Messaoud tried to get us more RAM but it was not possible with the school. She showed us a new paper (Go with the Flow) which is supposed to be simpler and lighter.
 - Laorine : Installed the local version of the new paper. Unfortunately the virtual machine interupts the creation of the interface.
-- Salim and Maximilen : Tried installing the local version on their PC as it is not supposed to use any GPU.
+- Salim and Maximilen : Successfully installed the local version on their PC as it is not supposed to use any GPU. Then, tried to make it work on the machine.
 - Nadir and Laorine : Tried to install again the weights for the diffusers-version of the Tora paper.
 
 
