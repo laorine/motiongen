@@ -33,6 +33,18 @@ First meeting with Ms. Messaoud
 #### 21/03:
 - Salim: Tried unsuccessfully to debug our virtual environment in order to generate our first video after noticing a versioning problem between the Pytorch and Intel MKL libraries.
 
+#### 27/03:
+- Nadir : Was able to download all the requirements but generating a video takes to much RAM tha we do not have.
+
+#### 3/04:
+-Laorine : Found a diffusers-version of Tora which is supposed to use way less VRAM. Encounterd a problem with ssh connection while downloading the weights. Was not able to reconnect for a few hours/days. 
+
+#### 10/04:
+Ms Messaoud tried to get us more RAM but it was not possible with the school. She showed us a new paper (Go with the Flow) which is supposed to be simpler and lighter.
+- Laorine : Installed the local version of the new paper. Unfortunately the virtual machine interupts the creation of the interface.
+- Salim and Maximilen : Tried installing the local version on their PC as it is not supposed to use any GPU.
+- Nadir and Laorine : Tried to install again the weights for the diffusers-version of the Tora paper.
+
 
 
 
