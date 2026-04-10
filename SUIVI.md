@@ -34,6 +34,7 @@ First meeting with Ms. Messaoud
 - Salim: Tried unsuccessfully to debug our virtual environment in order to generate our first video after noticing a versioning problem between the Pytorch and Intel MKL libraries.
 
 #### 27/03:
+We realised that the space in the root is 98% used. We moved to another folder called data_slow (the name is really appropriate but at least only 15% is used).
 - Nadir : Was able to download all the requirements but generating a video takes to much RAM tha we do not have.
 
 #### 3/04:
