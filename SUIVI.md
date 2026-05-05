@@ -47,7 +47,9 @@ Ms Messaoud tried to get us more RAM but it was not possible with the school. Sh
 - Nadir and Laorine : Tried to install again the weights for the diffusers-version of the Tora paper.
 
 
-
+#### 05/05:
+Salim: Unsuccessfull video generation that produced a truncated 648 KB file (49 frame). Diffusion steps (50/50) completed, but VAE decoding stopped after only 1 iteration.
+Probable cause: GPU out-of-memory during decoding (max_memory_allocated: 15.27 GiB). Even with memory-saving flags enabled, the VAE could not fit in the remaining memory.
 
 
 
