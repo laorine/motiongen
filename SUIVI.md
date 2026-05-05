@@ -43,14 +43,17 @@ We realised that the space in the root is 98% used. We moved to another folder c
 #### 10/04:
 Ms Messaoud tried to get us more RAM but it was not possible with the school. She showed us a new paper (Go with the Flow) which is supposed to be simpler and lighter.
 - Laorine : Installed the local version of the new paper. Unfortunately the virtual machine interupts the creation of the interface.
-- Salim and Maximilen : Successfully installed the local version on their PC as it is not supposed to use any GPU. Then, tried to make it work on the machine.
+- Salim and Maximilien : Successfully installed the local version on their PC as it is not supposed to use any GPU. Then, tried to make it work on the machine.
 - Nadir and Laorine : Tried to install again the weights for the diffusers-version of the Tora paper.
 
 
 #### 05/05:
-Salim: Unsuccessfull video generation that produced a truncated 648 KB file (49 frame). Diffusion steps (50/50) completed, but VAE decoding stopped after only 1 iteration.
+- Salim: Unsuccessfull video generation that produced a truncated 648 KB file (49 frame). Diffusion steps (50/50) completed, but VAE decoding stopped after only 1 iteration.
 Probable cause: GPU out-of-memory during decoding (max_memory_allocated: 15.27 GiB). Even with memory-saving flags enabled, the VAE could not fit in the remaining memory.
+- Maximilien : I tried to get the "Go-with-the-flow" AI working. It failed because the remote machine tries to open a window even though it doesn't have a screen. I tried using VcXsrv (Xlunch) and VS Code Remote SSH to send the display data to my PC, but I got a display error (the data sending is probably blocked by X11Forwarding being set to no on the remote machine).
 
+To do for 13/05 :
+- Maximilien : Creation of the Animation Template GUI (which requires a screen but not a GPU) locally. Then, an attempt to run the remote machine's GPU using the generated data to launch the video diffusion.
 
 
 
