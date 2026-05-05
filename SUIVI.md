@@ -48,8 +48,10 @@ Ms Messaoud tried to get us more RAM but it was not possible with the school. Sh
 
 
 #### 05/05:
-- Salim: Unsuccessfull video generation that produced a truncated 648 KB file (49 frame). Diffusion steps (50/50) completed, but VAE decoding stopped after only 1 iteration.
-Probable cause: GPU out-of-memory during decoding (max_memory_allocated: 15.27 GiB). Even with memory-saving flags enabled, the VAE could not fit in the remaining memory.
+- Salim: (2pm to 4pm) Successfully generate a second squirrel video (after the first one by Laorine) with another trajectory (circle) in order to see some patterns.
+         (6pm) With the circle trajectorry, the squirrel has five toes on its front paw (instead of four) and two tails. Moreover, when it moves, a third hind leg appears.
+
+
 - Maximilien : I tried to get the "Go-with-the-flow" AI working. It failed because the remote machine tries to open a window even though it doesn't have a screen. I tried using VcXsrv (Xlunch) and VS Code Remote SSH to send the display data to my PC, but I got a display error (the data sending is probably blocked by X11Forwarding being set to no on the remote machine).
 
 To do for 13/05 :
