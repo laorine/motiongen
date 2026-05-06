@@ -35,10 +35,11 @@ First meeting with Ms. Messaoud
 
 #### 27/03:
 We realised that the space in the root is 98% used. We moved to another folder called data_slow (the name is really appropriate but at least only 15% is used).
+- Laorine : helped with the initialisation of the repo on the virtual machine
 - Nadir : Was able to download all the requirements but generating a video takes to much RAM tha we do not have.
 
 #### 3/04:
--Laorine : Found a diffusers-version of Tora which is supposed to use way less VRAM. Encounterd a problem with ssh connection while downloading the weights. Was not able to reconnect for a few hours/days. 
+-Laorine : Found a diffusers-version of Tora which is supposed to use way less VRAM. Encounterd a problem with ssh connection while downloading the weights. Was not able to reconnect for a few hours. 
 
 #### 10/04:
 Ms Messaoud tried to get us more RAM but it was not possible with the school. She showed us a new paper (Go with the Flow) which is supposed to be simpler and lighter.
@@ -46,8 +47,12 @@ Ms Messaoud tried to get us more RAM but it was not possible with the school. Sh
 - Salim and Maximilien : Successfully installed the local version on their PC as it is not supposed to use any GPU. Then, tried to make it work on the machine.
 - Nadir and Laorine : Tried to install again the weights for the diffusers-version of the Tora paper.
 
+#### 11/04:
+- Laorine : The diffusers version works (yayy), did the first video generation.
+
 
 #### 05/05:
+- Laorine : Did an how to so that everyone can know test and generate videos
 - Salim: (2pm to 4pm) Successfully generate a second squirrel video (after the first one by Laorine) with another trajectory (circle) in order to see some patterns.
          (6pm) With the circle trajectorry, the squirrel has five toes on its front paw (instead of four) and two tails. Moreover, when it moves, a third hind leg appears.
          (8pm) I generated two videos of a boxer dodging a hit and landing an uppercut with respectively a short prompt "A boxer who dodges and then lands an uppercut." and a more detailed one "A muscular boxer in a dimly lit boxing ring, wearing red gloves and black shorts, dodges a left hook by quickly slipping his head to the right, then immediately counters with a powerful right uppercut to the opponent's chin. The impact sends sweat flying, slow motion, dynamic low-angle camera, dramatic cinematic lighting with rim lights, 4K, high detail, smooth motion." in order to see the influence of the prompt.
@@ -56,8 +61,11 @@ Ms Messaoud tried to get us more RAM but it was not possible with the school. Sh
 
 - Maximilien : I tried to get the "Go-with-the-flow" AI working. It failed because the remote machine tries to open a window even though it doesn't have a screen. I tried using VcXsrv (Xlunch) and VS Code Remote SSH to send the display data to my PC, but I got a display error (the data sending is probably blocked by X11Forwarding being set to no on the remote machine).
 
+
 To do for 13/05 :
 - Maximilien : Creation of the Animation Template GUI (which requires a screen but not a GPU) locally. Then, an attempt to run the remote machine's GPU using the generated data to launch the video diffusion.
 
+#### 06/05:
+- Laorine : generated different videos with two animals and two trajectory in order to find the failure cases of the model for a multi object animation.
 
 
