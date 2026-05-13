@@ -68,4 +68,12 @@ To do for 13/05 :
 #### 06/05:
 - Laorine : generated different videos with two animals and two trajectory in order to find the failure cases of the model for a multi object animation.
 
+#### 13/05 :
+Everyone : braistorming on the possible upgrades of the model. We cannot change anything that would need to train again because we do not have the capacity to do so (not enough GPU). The main problem with this model is when there are two trajectories. It can sometime work if the 2 trajectories do not cross. But otherwise the main problem is that the model has some difficulties attributing a trajectory to each objects (cf exemples in generated videos). ere are different possibilities : 
+ - smoothing the trajectory in order to hope for a better flow.
+ - change the speed of the objects to avoid collisions
+ - apply repulsive forces to avoid collisions
+ - we are trying some prompt engineering but for now it does not work
+ - we are also trying to change the noise at the beginning to see its effects. 
 
+To do for next week : everyone trying something in the list.
