@@ -16,3 +16,6 @@
 |                            |                                                           |                   |
 +----------------------------+-----------------------------------------------------------+-------------------+
 
+
+To do:
+python inference.py --prompt "A cinematic scene in an ancient, enchanted forest at dusk, bathed in a soft blue and purple bioluminescent glow. In the foreground, a forest spirit in the shape of a luminous golden orb rises gracefully, tracing a spiral trajectory around the trunk of a majestic moss-covered oak tree. Simultaneously, in the background, an arrow of pure, silver energy pierces the air, shooting across the night sky at high speed in a perfect straight line from left to right. Volumetric lighting with a shallow depth of field, emphasizing the glowing, magical particles left behind by both movements." --model_path ckpts/Tora_T2V_diffusers --output_path ./2magic_forest.mp4 --generate_type t2v --point_path ../sat/trajs/spiral.txt ../sat/trajs/line_1.txt --enable_model_cpu_offload --enable_slicing --enable_tiling
