@@ -109,8 +109,10 @@ def read_points(file, video_len=16, reverse=False):
     return points
 
 
-size = 99
-sigma = 10
+#size = 99
+#sigma = 10
+size = 33
+sigma = 3
 blur_kernel = bivariate_Gaussian(size, sigma, sigma, 0, grid=None, isotropic=True)
 blur_kernel = blur_kernel / blur_kernel[size // 2, size // 2]
 
