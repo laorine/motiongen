@@ -17,7 +17,17 @@
 +----------------------------+-----------------------------------------------------------+-------------------+
 |balloon_and_plane           |                                                           |                   |
 +----------------------------+-----------------------------------------------------------+-------------------+
-|                            |                                                           |                   |
+|TestDescriptionTraj :       |A clear blue sky over a green meadow. A yellow butterfly   |line_1, spiral     |
+|simple 2 object fail with   |starting in the center and flying in a spiral shape. A     |                   |
+| original gaussian filter.  |black eagle starting in the upper left of the video and    |                   |
+| And descrptive traj        |going in a straight line towards the middle right of the   |                   |
+|                            |frame.                                                     |                   | 
++----------------------------+-----------------------------------------------------------+-------------------+
+|BigModifGaussian :          |A clear blue sky over a green meadow. A yellow butterfly   |line_1, spiral     |
+| (size = 31, sigma = 3)     |starting in the center and flying in a spiral shape. A     |                   |
+|And descrptive traj         |black eagle starting in the upper left of the video and    |                   |
+|                            |going in a straight line towards the middle right of the   |                   |
+|                            |frame.                                                     |                   | 
 +----------------------------+-----------------------------------------------------------+-------------------+
 
 
