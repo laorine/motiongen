@@ -83,5 +83,19 @@ Everyone : braistorming on the possible upgrades of the model. We cannot change 
 
 To do for next week : everyone trying something in the list.
 
-#### 21/05 : 
+#### 20/05 :
+Laorine : Tried to describe the trajectory in the prompt in order to help the model assign to each object its own trajectory. It does not work. This shows that prompt engineering will probably not help us to upgrade the model.
+Did an easy set up of our git in the VM so that everyone can create his branch without impacting the original model.
+
+#### 21/05 :
+- Laorine : I realised that one of the reasons why the 2 trajectories tend to make the model feel lost is that it concatenates the 2 traj in one and applies a gaussian filter. In that case when 2 trajs are a little bit too close they become one and the model is not able to distinguish one from the other. I tried to change the parameters of the gaussian filter (size and sigma) and genreate many videos but the result is not good (either it can't distinguish the 2 trajs or the 2 trajs dissapear)
+
+- Laorine, Nadir, Salim : meeting with Ms.Messaoud to ask her to help us and show her what we have so far. 
+
 - Nadir : Tried to let one of the trajectories be handled by the text input. The model wasn't able to figure out which object was assigned to the remaining trajectory and assigned a sort of plane with balloon strings to the spiral trajectory (the plane was supposed to fly in a straight line). The balloon only appeared in the end, in the background.
+
+#### 22/05 :
+- Laorine, Nadir, Salim : 2nd meeting with Ms.Messaoud. She had time to come up with a potential solution in order to distinguish one traj from the other.
+
+- Laorine : Did a first try in modifying all the inference code in order to implement Ms.Messaoud solution. The first video generated was not good but I need to generate more videos in order to understand what is wrong.
+
