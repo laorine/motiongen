@@ -358,4 +358,4 @@ class MGF(nn.Module):
                 delta_beta_total += mask_resized * beta_flow
                 
             h = h + self.flow_cond_norm(h) * delta_gamma_total + delta_beta_total
-            return h
+        return h
