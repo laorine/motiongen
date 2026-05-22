@@ -50,6 +50,9 @@ Ms Messaoud tried to get us more RAM but it was not possible with the school. Sh
 #### 11/04:
 - Laorine : The diffusers version works (yayy), did the first video generation.
 
+#### 16/04:
+- Nadir : Tried to optimize generation process with SageAttention. There was still some problems, it said that our graphic card isn't supported, but actually it should be supported. 
+
 
 #### 05/05:
 - Laorine : Did an how to so that everyone can know test and generate videos
@@ -69,6 +72,8 @@ To do for 13/05 :
 - Laorine : generated different videos with two animals and two trajectory in order to find the failure cases of the model for a multi object animation.
 
 #### 13/05 :
+Nadir: Generated videos with more simple trajectories which intersects. In both case, one of the trajectories is ignored, even so these trajectories are simple (spiral and line).
+
 Everyone : braistorming on the possible upgrades of the model. We cannot change anything that would need to train again because we do not have the capacity to do so (not enough GPU). The main problem with this model is when there are two trajectories. It can sometime work if the 2 trajectories do not cross. But otherwise the main problem is that the model has some difficulties attributing a trajectory to each objects (cf exemples in generated videos). ere are different possibilities : 
  - smoothing the trajectory in order to hope for a better flow.
  - change the speed of the objects to avoid collisions
@@ -77,3 +82,6 @@ Everyone : braistorming on the possible upgrades of the model. We cannot change 
  - we are also trying to change the noise at the beginning to see its effects. 
 
 To do for next week : everyone trying something in the list.
+
+#### 21/05 : 
+- Nadir : Tried to let one of the trajectories be handled by the text input. The model wasn't able to figure out which object was assigned to the remaining trajectory and assigned a sort of plane with balloon strings to the spiral trajectory (the plane was supposed to fly in a straight line). The balloon only appeared in the end, in the background.
