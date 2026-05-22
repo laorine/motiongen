@@ -70,6 +70,7 @@ def generate_video(
     prompt: str,
     model_path: str,
     flow: torch.Tensor,
+    mask: torch.Tensor,
     points: None,
     lora_path: str = None,
     lora_rank: int = 128,
@@ -276,6 +277,7 @@ if __name__ == "__main__":
 
         F.scaled_dot_product_attention = sageattn
 
+    video_flows = None # initialize to figure out later if the flow is from a point path
     if args.no_flow_injection:
         print("No flow injection")
         video_flow = None
@@ -286,14 +288,26 @@ if __name__ == "__main__":
         points = None
     elif args.point_path:
         print(f"Point path: {args.point_path}")
-        video_flow, points = process_traj(args.point_path, total_num_frames, (args.height, args.width), device="cpu")
-        video_flow = video_flow.unsqueeze_(0)
+        video_flows, video_masks, points = process_traj(args.point_path, total_num_frames, (args.height, args.width), device="cpu")
+        processed_flows = []
+        for i in range(video_flows.shape[0]):
+            tmp = rearrange(video_flows[i], "T H W C -> T C H W")
+            processed_flows.append(flow_to_image(tmp))
+            del tmp
+        
+        video_flow = torch.stack(processed_flows).unsqueeze_(0).to("cuda", dtype)  # [1 N T C H W]
+        video_flow = video_flow / (255.0 / 2) - 1
+
+        video_mask = video_masks.unsqueeze_(0).to("cuda", dtype)
+        video_mask = rearrange(video_mask, "B N T H W C -> B N T C H W") 
+
     else:
         print("No flow and points provided.")
         video_flow = None
         points = None
 
-    if video_flow is not None:
+    #ancient version for video without point_path
+    if video_flows is None and video_flow is not None:
         tmp = rearrange(video_flow[0], "T H W C -> T C H W")
         video_flow = flow_to_image(tmp).unsqueeze_(0).to("cuda", dtype)  # [1 T C H W]
         del tmp
@@ -304,6 +318,7 @@ if __name__ == "__main__":
         prompt=args.prompt,
         model_path=args.model_path,
         flow=video_flow,
+        mask=video_mask if 'video_mask' in locals() else None,
         points=points,
         lora_path=args.lora_path,
         lora_rank=args.lora_rank,

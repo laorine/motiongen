@@ -109,10 +109,10 @@ def read_points(file, video_len=16, reverse=False):
     return points
 
 
-#size = 99
-#sigma = 10
-size = 35
-sigma = 3
+size = 99
+sigma = 10
+#size = 35
+#sigma = 3
 blur_kernel = bivariate_Gaussian(size, sigma, sigma, 0, grid=None, isotropic=True)
 blur_kernel = blur_kernel / blur_kernel[size // 2, size // 2]
 
@@ -280,9 +280,13 @@ def get_flow(points, optical_flow, video_len):
 
 
 def process_traj(points_files, num_frames, video_size, device="cpu"):
-    optical_flow = np.zeros((num_frames, video_size[0], video_size[1], 2), dtype=np.float32)
+    optical_flows = []
+    masks = []
     processed_points = []
+
     for points_file in points_files:
+        optical_flow = np.zeros((num_frames, video_size[0], video_size[1], 2), dtype=np.float32)
+        mask = np.zeros((num_frames, video_size[0], video_size[1]), dtype=np.float32)
         points = read_points(points_file, video_len=num_frames)
         xy_range = 256
         h, w = video_size
@@ -290,13 +294,21 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
         points = [[int(w * x / xy_range), int(h * y / xy_range)] for x, y in points]
         optical_flow = get_flow(points, optical_flow, video_len=num_frames)
         processed_points.append(points)
+        
 
-    for i in range(1, num_frames):
-        optical_flow[i] = cv2.filter2D(optical_flow[i], -1, blur_kernel)
+        # draw dynamic spatial masks
+        for t in range(num_frames):
+            p=points[t] if t < len(points) else points[-1]
+            #for now we set radius = 64
+            cv2.circle(mask[t], (p[0], p[1]), radius=64, color=1, thickness=-1)
 
-    optical_flow = torch.tensor(optical_flow).to(device)
+        for i in range(1, num_frames):
+            optical_flow[i] = cv2.filter2D(optical_flow[i], -1, blur_kernel)
+        optical_flows.append(torch.tensor(optical_flow).to(device))
+        masks.append(torch.tensor(mask).to(device))
 
-    return optical_flow, processed_points
+
+    return torch.stack(optical_flows), torch.stack(masks), processed_points
 
 
 if __name__ == "__main__":

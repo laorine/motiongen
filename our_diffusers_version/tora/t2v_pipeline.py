@@ -35,6 +35,8 @@ from transformers import T5EncoderModel, T5Tokenizer
 
 from .transformer_3d import ToraTransformer3DModel
 
+from einops import rearrange
+
 
 logger = logging.get_logger(__name__)  # pylint: disable=invalid-name
 
@@ -352,15 +354,19 @@ class ToraPipeline(DiffusionPipeline, CogVideoXLoraLoaderMixin):
             height // self.vae_scale_factor_spatial,
             width // self.vae_scale_factor_spatial,
         )
+        if flow_latents is not None :
+            B, N, T, C, H, W = flow_latents.shape
+            flow_latents = rearrange(flow_latents, "B N T C H W -> (B N) T C H W")
 
-        flow_latents = (
-            self.vae.encode(flow_latents.permute(0, 2, 1, 3, 4))
-            .latent_dist.sample(generator)
-            .to(dtype)
-            .permute(0, 2, 1, 3, 4)
-        )  # [B, F, C, H, W]
+            flow_latents = (
+                self.vae.encode(flow_latents.permute(0, 2, 1, 3, 4))
+                .latent_dist.sample(generator)
+                .to(dtype)
+                .permute(0, 2, 1, 3, 4)
+            )  # [B, F, C, H, W]
 
-        flow_latents = self.vae_scaling_factor_image * flow_latents
+            flow_latents = self.vae_scaling_factor_image * flow_latents
+            flow_latents = rearrange(flow_latents, "(B N) T C H W -> B N T C H W", B=B, N=N)
 
         if latents is None:
             latents = randn_tensor(shape, generator=generator, device=device, dtype=dtype)
@@ -537,6 +543,7 @@ class ToraPipeline(DiffusionPipeline, CogVideoXLoraLoaderMixin):
         self,
         prompt: Optional[Union[str, List[str]]] = None,
         video_flow: Optional[torch.FloatTensor] = None,
+        video_mask: Optional[torch.FloatTensor] = None,
         negative_prompt: Optional[Union[str, List[str]]] = None,
         height: Optional[int] = None,
         width: Optional[int] = None,
@@ -744,7 +751,8 @@ class ToraPipeline(DiffusionPipeline, CogVideoXLoraLoaderMixin):
                 latent_model_input = torch.cat([latents] * 2) if do_classifier_free_guidance else latents
                 latent_model_input = self.scheduler.scale_model_input(latent_model_input, t)
 
-                latent_flow_input = torch.cat([flow_latents] * 2) if do_classifier_free_guidance else flow_latents
+                latent_flow_input = torch.cat([flow_latents] * 2) if do_classifier_free_guidance and flow_latents is not None else flow_latents
+                latent_mask_input = torch.cat([video_mask] * 2) if do_classifier_free_guidance and video_mask is not None else video_mask
                 # broadcast to batch dimension in a way that's compatible with ONNX/Core ML
                 timestep = t.expand(latent_model_input.shape[0])
 
@@ -755,6 +763,7 @@ class ToraPipeline(DiffusionPipeline, CogVideoXLoraLoaderMixin):
                     timestep=timestep,
                     image_rotary_emb=image_rotary_emb,
                     video_flow=latent_flow_input,
+                    video_mask=latent_mask_input,
                     attention_kwargs=attention_kwargs,
                     return_dict=False,
                 )[0]

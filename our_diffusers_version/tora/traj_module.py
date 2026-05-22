@@ -333,16 +333,29 @@ class MGF(nn.Module):
         )
         self.flow_cond_norm = FloatGroupNorm(32, self.out_channels)
 
-    def forward(self, h, flow, T):
-        if flow is not None:
-            gamma_flow = self.flow_gamma_spatial(flow)
-            beta_flow = self.flow_beta_spatial(flow)
-            _, _, hh, wh = beta_flow.shape
-            gamma_flow = rearrange(gamma_flow, "(b f) c h w -> (b h w) c f", f=T)
-            beta_flow = rearrange(beta_flow, "(b f) c h w -> (b h w) c f", f=T)
-            gamma_flow = self.flow_gamma_temporal(gamma_flow)
-            beta_flow = self.flow_beta_temporal(beta_flow)
-            gamma_flow = rearrange(gamma_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
-            beta_flow = rearrange(beta_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
-            h = h + self.flow_cond_norm(h) * gamma_flow + beta_flow
-        return h
+    def forward(self, h, flows, masks, T):
+        if flows is not None and masks is not None and len(flows) > 0 :
+            delta_gamma_total = 0
+            delta_beta_total = 0
+
+            for flow, mask in zip(flows, masks):
+                gamma_flow = self.flow_gamma_spatial(flow)
+                beta_flow = self.flow_beta_spatial(flow)
+
+                _, _, hh, wh = beta_flow.shape
+                gamma_flow = rearrange(gamma_flow, "(b f) c h w -> (b h w) c f", f=T)
+                beta_flow = rearrange(beta_flow, "(b f) c h w -> (b h w) c f", f=T)
+
+                gamma_flow = self.flow_gamma_temporal(gamma_flow)
+                beta_flow = self.flow_beta_temporal(beta_flow)
+
+                gamma_flow = rearrange(gamma_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
+                beta_flow = rearrange(beta_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
+
+                mask_resized = F.interpolate(mask, size=(hh, wh), mode="nearest") # dynamically resize the mask to match the current feature resoltution
+
+                delta_gamma_total += mask_resized * gamma_flow
+                delta_beta_total += mask_resized * beta_flow
+                
+            h = h + self.flow_cond_norm(h) * delta_gamma_total + delta_beta_total
+            return h
