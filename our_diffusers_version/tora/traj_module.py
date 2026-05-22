@@ -352,7 +352,7 @@ class MGF(nn.Module):
                 gamma_flow = rearrange(gamma_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
                 beta_flow = rearrange(beta_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
 
-                mask_resized = F.interpolate(mask, size=(hh, wh), mode="nearest") # dynamically resize the mask to match the current feature resoltution
+                mask_resized = F.interpolate(mask, size=(hh, wh), mode="area") # dynamically resize the mask to match the current feature resoltution
 
                 delta_gamma_total += mask_resized * gamma_flow
                 delta_beta_total += mask_resized * beta_flow
