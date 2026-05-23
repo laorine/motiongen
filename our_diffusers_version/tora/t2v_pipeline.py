@@ -728,6 +728,14 @@ class ToraPipeline(DiffusionPipeline, CogVideoXLoraLoaderMixin):
             latents,
         )
 
+        # video mask should have the same latent space as the latent space temporal
+        if video_mask is not None:
+            step = self.vae_scale_factor_temporal
+            video_mask = video_mask[:, :, ::step]
+            
+            # ensure video mask is in the range [0, 1]
+            video_mask = torch.clamp(video_mask, 0, 1)
+
         # 6. Prepare extra step kwargs. TODO: Logic should ideally just be moved out of the pipeline
         extra_step_kwargs = self.prepare_extra_step_kwargs(generator, eta)
 
