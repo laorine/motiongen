@@ -299,7 +299,7 @@ if __name__ == "__main__":
         video_flow = video_flow / (255.0 / 2) - 1
 
         video_mask = video_masks.unsqueeze_(0).to("cuda", dtype)
-        video_mask = rearrange(video_mask, "B N T H W -> B N T 1 H W") 
+        video_mask = rearrange(video_mask, "B N T H W C -> B N T C H W") 
 
     else:
         print("No flow and points provided.")
