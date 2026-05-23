@@ -491,7 +491,7 @@ class ToraTransformer3DModel(ModelMixin, ConfigMixin, PeftAdapterMixin):
                 video_masks = []
                 for i in range(N):
                     video_mask_i = video_mask[:, i]
-                    video_mask_i = rearrange(video_mask_i, "b t h w -> (b t) c h w")
+                    video_mask_i = rearrange(video_mask_i, "b t c h w -> (b t) c h w")
                     video_masks.append(video_mask_i)
             else :
                 video_masks = None

@@ -335,8 +335,9 @@ class MGF(nn.Module):
 
     def forward(self, h, flows, masks, T):
         if flows is not None and masks is not None and len(flows) > 0 :
-            delta_gamma_total = 0
-            delta_beta_total = 0
+            gammas = []
+            betas = []
+            resized_masks = []
 
             for flow, mask in zip(flows, masks):
                 gamma_flow = self.flow_gamma_spatial(flow)
@@ -354,8 +355,22 @@ class MGF(nn.Module):
 
                 mask_resized = F.interpolate(mask, size=(hh, wh), mode="area") # dynamically resize the mask to match the current feature resoltution
 
-                delta_gamma_total += mask_resized * gamma_flow
-                delta_beta_total += mask_resized * beta_flow
+                gammas.append(gamma_flow)
+                betas.append(beta_flow)
+                resized_masks.append(mask_resized)
+
+            delta_gamma_total = torch.zeros_like(gammas[0])
+            delta_beta_total = torch.zeros_like(betas[0])
+            mask_sum = torch.zeros_like(resized_masks[0])
+        
+            for gamma, beta, mask_r in zip(gammas, betas, resized_masks):
+                delta_gamma_total += mask_r * gamma
+                delta_beta_total += mask_r * beta
+                mask_sum += mask_r
+            
+            bg_mask = 1.0 - torch.clamp(mask_sum, 0.0, 1.0)  # background mask
+            delta_gamma_total += bg_mask * gammas[0]  # use the first flow's gamma for background
+            delta_beta_total += bg_mask * betas[0]  # use the first flow's beta for background
                 
             h = h + self.flow_cond_norm(h) * delta_gamma_total + delta_beta_total
         return h
