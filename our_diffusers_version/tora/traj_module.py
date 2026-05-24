@@ -368,9 +368,10 @@ class MGF(nn.Module):
                 delta_beta_total += mask_r * beta
                 mask_sum += mask_r
             
-            bg_mask = 1.0 - torch.clamp(mask_sum, 0.0, 1.0)  # background mask
-            delta_gamma_total += bg_mask * gammas[0]  # use the first flow's gamma for background
-            delta_beta_total += bg_mask * betas[0]  # use the first flow's beta for background
+            norm = torch.clamp(mask_sum, min=1)  
+            #bg_mask = 1.0 - torch.clamp(mask_sum, 0.0, 1.0)  # background mask
+            delta_gamma_total =  delta_gamma_total / norm 
+            delta_beta_total = delta_beta_total / norm  
                 
             h = h + self.flow_cond_norm(h) * delta_gamma_total + delta_beta_total
         return h
