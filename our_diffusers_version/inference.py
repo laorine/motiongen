@@ -164,6 +164,7 @@ def generate_video(
             prompt=prompt,
             image=image,
             video_flow=flow,
+            video_mask=mask,
             # The path of the image, the resolution of video will be the same as the image for CogVideoX1.5-5B-I2V, otherwise it will be 720 * 480
             num_videos_per_prompt=num_videos_per_prompt,  # Number of videos to generate per prompt
             num_inference_steps=num_inference_steps,  # Number of inference steps
@@ -176,6 +177,7 @@ def generate_video(
         video_generate = pipe(
             prompt=prompt,
             video_flow=flow,
+            video_mask=mask,
             num_videos_per_prompt=num_videos_per_prompt,
             num_inference_steps=num_inference_steps,
             num_frames=num_frames,
