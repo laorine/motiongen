@@ -305,7 +305,7 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
         
         #apply gaussian blur to smoothen the mask
         for t in range(num_frames):
-            mask[t] = cv2.GaussianBlur(mask[t], (0, 0), sigmaX=60, sigmaY=60)
+            mask[t] = cv2.GaussianBlur(mask[t], (0, 0), sigmaX=10, sigmaY=10)
             # cv2 removes the trailing channel dimension during blur, so we reshape it back
             #mask[t] = blurred.reshape(video_size[0], video_size[1], 1)
 

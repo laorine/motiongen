@@ -358,6 +358,12 @@ class MGF(nn.Module):
                 gammas.append(gamma_flow)
                 betas.append(beta_flow)
                 resized_masks.append(mask_resized)
+            
+            for i, mask_r in enumerate(resized_masks):
+                coverage = (mask_r > 0.1).float().mean().item()
+                print(f"Mask {i} coverage at feature res: {coverage:.1%}")
+            overlap = (resized_masks[0] > 0.1) & (resized_masks[1] > 0.1)
+            print(f"Overlap: {overlap.float().mean().item():.1%}")
 
             delta_gamma_total = torch.zeros_like(gammas[0])
             delta_beta_total = torch.zeros_like(betas[0])
