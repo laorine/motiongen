@@ -300,8 +300,8 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
         for t in range(num_frames):
             p=points[t] if t < len(points) else points[-1]
             #64
-            #for now we set radius = 150
-            cv2.circle(mask[t], (p[0], p[1]), radius=150, color=(1.0,), thickness=-1)
+        
+            cv2.circle(mask[t], (p[0], p[1]), radius=60, color=(1.0,), thickness=-1)
         
         #apply gaussian blur to smoothen the mask
         for t in range(num_frames):
