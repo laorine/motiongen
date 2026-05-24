@@ -369,7 +369,7 @@ class MGF(nn.Module):
             norm_fg = torch.clamp(mask_sum_fg, min=1.0)
             
             # We pool the unmasked region of gammas[0] to get a clean scalar bias
-            bg_region = (resized_masks[0] < 0.1).float()
+            bg_region = (resized_masks[0] < 0.1).to(h.dtype)
             bg_sum = bg_region.sum(dim=(2, 3), keepdim=True) + 1e-5
             gamma_bg = (gammas[0] * bg_region).sum(dim=(2, 3), keepdim=True) / bg_sum
             beta_bg = (betas[0] * bg_region).sum(dim=(2, 3), keepdim=True) / bg_sum
