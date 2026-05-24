@@ -365,19 +365,29 @@ class MGF(nn.Module):
             overlap = (resized_masks[0] > 0.1) & (resized_masks[1] > 0.1)
             print(f"Overlap: {overlap.float().mean().item():.1%}")
 
-            delta_gamma_total = torch.zeros_like(gammas[0])
-            delta_beta_total = torch.zeros_like(betas[0])
-            mask_sum = torch.zeros_like(resized_masks[0])
-        
-            for gamma, beta, mask_r in zip(gammas, betas, resized_masks):
-                delta_gamma_total += mask_r * gamma
-                delta_beta_total += mask_r * beta
-                mask_sum += mask_r
+            mask_sum_fg = sum(resized_masks)
+            norm_fg = torch.clamp(mask_sum_fg, min=1.0)
             
-            norm = torch.clamp(mask_sum, min=1)  
-            #bg_mask = 1.0 - torch.clamp(mask_sum, 0.0, 1.0)  # background mask
-            delta_gamma_total =  delta_gamma_total / norm 
-            delta_beta_total = delta_beta_total / norm  
+            # We pool the unmasked region of gammas[0] to get a clean scalar bias
+            bg_region = (resized_masks[0] < 0.1).float()
+            bg_sum = bg_region.sum(dim=(2, 3), keepdim=True) + 1e-5
+            gamma_bg = (gammas[0] * bg_region).sum(dim=(2, 3), keepdim=True) / bg_sum
+            beta_bg = (betas[0] * bg_region).sum(dim=(2, 3), keepdim=True) / bg_sum
+
+            # Accumulate foreground modulations
+            fg_gamma = torch.zeros_like(gammas[0])
+            fg_beta = torch.zeros_like(betas[0])
+            for gamma, beta, mask_r in zip(gammas, betas, resized_masks):
+                fg_gamma += mask_r * gamma
+                fg_beta += mask_r * beta
+                
+            fg_gamma = fg_gamma / norm_fg
+            fg_beta = fg_beta / norm_fg
+            
+            # Composite Foreground and Background
+            bg_mask = 1.0 - torch.clamp(mask_sum_fg, 0.0, 1.0)
+            delta_gamma_total = (bg_mask * gamma_bg) + fg_gamma
+            delta_beta_total = (bg_mask * beta_bg) + fg_beta 
                 
             h = h + self.flow_cond_norm(h) * delta_gamma_total + delta_beta_total
         return h
