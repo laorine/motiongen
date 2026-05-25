@@ -13,9 +13,37 @@
 |                            |Realistic fur textures, 4k resolution, natural lighting,   |                   |
 |                            |and fluid motion following the specified coordinate paths. |                   |
 +----------------------------+-----------------------------------------------------------+-------------------+
-|2magic_forest               |                                                           |                   |
+|2magic_forest               |A cinematic scene in an ancient, enchanted forest at dusk, | spiral, line_1    |
+|                            |bathed in a soft blue and purple bioluminescent glow. In   |                   |
+|                            |the foreground, a forest spirit in the shape of a          |                   |
+|                            |luminous golden orb rises gracefully, tracing a spiral     |                   |
+|                            |trajectory around the trunk of a majestic moss-covered     |                   |
+|                            |oak tree. Simultaneously, in the background, an arrow of   |                   |
+|                            |pure, silver energy pierces the air, shooting across the   |                   |
+|                            |night sky at high speed in a perfect straight line from    |                   |
+|                            |left to right. Volumetric lighting with a shallow depth    |                   |
+|                            |of field, emphasizing the glowing, magical particles left  |                   |
+|                            |behind by both movements.                                  |                   |
 +----------------------------+-----------------------------------------------------------+-------------------+
-|balloon_and_plane           |                                                           |                   |
+|balloon_and_plane           |A clear blue sky over a simple green meadow. A bright red  | spiral, line_1    |
+|                            |helium balloon floats upwards in a spiral motion. In the   |                   |
+|                            |foreground, a white paper airplane glides smoothly in a    |                   |
+|                            |perfect straight line from left to right.                  |                   |
++----------------------------+-----------------------------------------------------------+-------------------+
+|plane_and_balloon           |A clear blue sky over a simple green meadow. A bright red  | line_1, spiral    |
+|                            |helium balloon floats upwards in a spiral motion. In the   |                   |
+|                            |foreground, a white paper airplane glides smoothly in a    |                   |
+|                            |perfect straight line from left to right.                  |                   |
++----------------------------+-----------------------------------------------------------+-------------------+
+|traj_into_promp             |A clear blue sky over a simple, flat green meadow. A bright| spiral            |
+|                            |red helium balloon floats upwards. In the foreground, a    |                   |
+|                            |white paper airplane glides continuously from the far left |                   |
+|                            |side of the screen directly to the far right side. The     |                   |
+|                            |paper airplane moves at a constant, steady speed in a      |                   |
+|                            |perfectly straight, unwavering horizontal line. It does not|                   |
+|                            |dip, rise, or turn at any point; its flight path is        |                   |
+|                            |completely linear, flat, and strictly horizontal across    |                   |
+|                            |the screen.                                                |                   |
 +----------------------------+-----------------------------------------------------------+-------------------+
 |TestDescriptionTraj :       |A clear blue sky over a green meadow. A yellow butterfly   |line_1, spiral     |
 |simple 2 object fail with   |starting in the center and flying in a spiral shape. A     |                   |
@@ -29,7 +57,3 @@
 |                            |going in a straight line towards the middle right of the   |                   |
 |                            |frame.                                                     |                   | 
 +----------------------------+-----------------------------------------------------------+-------------------+
-
-
-To do:
-python inference.py --prompt "A cinematic scene in an ancient, enchanted forest at dusk, bathed in a soft blue and purple bioluminescent glow. In the foreground, a forest spirit in the shape of a luminous golden orb rises gracefully, tracing a spiral trajectory around the trunk of a majestic moss-covered oak tree. Simultaneously, in the background, an arrow of pure, silver energy pierces the air, shooting across the night sky at high speed in a perfect straight line from left to right. Volumetric lighting with a shallow depth of field, emphasizing the glowing, magical particles left behind by both movements." --model_path ckpts/Tora_T2V_diffusers --output_path ./2magic_forest.mp4 --generate_type t2v --point_path ../sat/trajs/spiral.txt ../sat/trajs/line_1.txt --enable_model_cpu_offload --enable_slicing --enable_tiling
