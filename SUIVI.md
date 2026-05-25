@@ -99,3 +99,5 @@ Did an easy set up of our git in the VM so that everyone can create his branch w
 
 - Laorine : Did a first try in modifying all the inference code in order to implement Ms.Messaoud solution. The first video generated was not good but I need to generate more videos in order to understand what is wrong.
 
+#### 25/05 :
+- Nadir : Generation of a video using an already used prompt to check if the model is still working fine. Some previous generation were a little strange with a style too simple, almost bugged. I also started to adapt the model to what Ms Messaoud asked us, and finished to adapt inference.py, traj_utils.py and transformer_3d.py.
