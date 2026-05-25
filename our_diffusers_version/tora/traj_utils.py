@@ -278,9 +278,13 @@ def get_flow(points, optical_flow, video_len):
 
 
 def process_traj(points_files, num_frames, video_size, device="cpu"):
-    optical_flow = np.zeros((num_frames, video_size[0], video_size[1], 2), dtype=np.float32)
+    #optical_flow = np.zeros((num_frames, video_size[0], video_size[1], 2), dtype=np.float32)
+    optical_flows = []
+    masks = []
     processed_points = []
     for points_file in points_files:
+        optical_flow = np.zeros((num_frames, video_size[0], video_size[1], 2), dtype=np.float32)
+        mask = np.zeros((num_frames, 1, video_size[0], video_size[1]), dtype=np.float32)
         points = read_points(points_file, video_len=num_frames)
         xy_range = 256
         h, w = video_size
@@ -289,12 +293,21 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
         optical_flow = get_flow(points, optical_flow, video_len=num_frames)
         processed_points.append(points)
 
-    for i in range(1, num_frames):
-        optical_flow[i] = cv2.filter2D(optical_flow[i], -1, blur_kernel)
+        for i in range(1, num_frames):
+            optical_flow[i] = cv2.filter2D(optical_flow[i], -1, blur_kernel)
 
-    optical_flow = torch.tensor(optical_flow).to(device)
+        for i in range(num_frames):
+            p = points[i]
+            cv2.circle(mask[i, 0], (p[0], p[1]), radius=60, color=1.0, thickness=-1)
+            mask[i, 0] = cv2.GaussianBlur(mask[i, 0], (0, 0), sigmaX=10, sigmaY=10)
 
-    return optical_flow, processed_points
+        optical_flow = torch.tensor(optical_flow).to(device)
+        mask = torch.tensor(mask).to(device)
+
+        optical_flows.append(optical_flow)
+        masks.append(mask)
+
+    return torch.stack(optical_flows), torch.stack(masks), processed_points
 
 
 if __name__ == "__main__":
