@@ -537,6 +537,7 @@ class ToraPipeline(DiffusionPipeline, CogVideoXLoraLoaderMixin):
         self,
         prompt: Optional[Union[str, List[str]]] = None,
         video_flow: Optional[torch.FloatTensor] = None,
+        masks: Optional[torch.FloatTensor] = None,
         negative_prompt: Optional[Union[str, List[str]]] = None,
         height: Optional[int] = None,
         width: Optional[int] = None,
@@ -721,6 +722,16 @@ class ToraPipeline(DiffusionPipeline, CogVideoXLoraLoaderMixin):
             latents,
         )
 
+        if masks is not None:
+            masks_latent = masks.permute(0,2,1,3,4)
+            masks_latent = torch.nn.functional.avg_pool3d(
+                masks_latent, 
+                kernel_size=(self.vae_scale_factor_temporal, self.vae_scale_factor_spatial, self.vae_scale_factor_spatial),
+                stride=(self.vae_scale_factor_temporal, self.vae_scale_factor_spatial, self.vae_scale_factor_spatial)
+            )
+        else:
+            masks_latent = None
+
         # 6. Prepare extra step kwargs. TODO: Logic should ideally just be moved out of the pipeline
         extra_step_kwargs = self.prepare_extra_step_kwargs(generator, eta)
 
@@ -746,6 +757,12 @@ class ToraPipeline(DiffusionPipeline, CogVideoXLoraLoaderMixin):
 
                 latent_flow_input = torch.cat([flow_latents] * 2) if do_classifier_free_guidance else flow_latents
                 # broadcast to batch dimension in a way that's compatible with ONNX/Core ML
+
+                if masks_latent is not None:
+                    masks_input = torch.cat([masks_latent] * 2) if do_classifier_free_guidance else masks_latent
+                else:
+                    masks_input = None
+
                 timestep = t.expand(latent_model_input.shape[0])
 
                 # predict noise model_output
@@ -755,6 +772,7 @@ class ToraPipeline(DiffusionPipeline, CogVideoXLoraLoaderMixin):
                     timestep=timestep,
                     image_rotary_emb=image_rotary_emb,
                     video_flow=latent_flow_input,
+                    masks=masks_input,
                     attention_kwargs=attention_kwargs,
                     return_dict=False,
                 )[0]

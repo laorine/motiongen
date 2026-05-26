@@ -70,7 +70,8 @@ def generate_video(
     prompt: str,
     model_path: str,
     flow: torch.Tensor,
-    points: None,
+    points: list = None,
+    masks: torch.Tensor = None,
     lora_path: str = None,
     lora_rank: int = 128,
     num_frames: int = 81,
@@ -175,6 +176,7 @@ def generate_video(
         video_generate = pipe(
             prompt=prompt,
             video_flow=flow,
+            masks=masks,
             num_videos_per_prompt=num_videos_per_prompt,
             num_inference_steps=num_inference_steps,
             num_frames=num_frames,
@@ -286,18 +288,22 @@ if __name__ == "__main__":
         points = None
     elif args.point_path:
         print(f"Point path: {args.point_path}")
-        video_flow, points = process_traj(args.point_path, total_num_frames, (args.height, args.width), device="cpu")
-        video_flow = video_flow.unsqueeze_(0)
+        video_flow, masks, points = process_traj(args.point_path, total_num_frames, (args.height, args.width), device="cpu")
+        #video_flow = video_flow.unsqueeze_(0)
     else:
         print("No flow and points provided.")
         video_flow = None
         points = None
 
     if video_flow is not None:
-        tmp = rearrange(video_flow[0], "T H W C -> T C H W")
-        video_flow = flow_to_image(tmp).unsqueeze_(0).to("cuda", dtype)  # [1 T C H W]
-        del tmp
-        video_flow = video_flow / (255.0 / 2) - 1
+        video_flows = []
+        for video_flo in video_flow:
+            tmp = rearrange(video_flo, "T H W C -> T C H W")
+            video_flo = flow_to_image(tmp).to("cuda", dtype)  # [1 T C H W]
+            del tmp
+            video_flows.append(video_flo / (255.0 / 2) - 1)
+        video_flow = torch.stack(video_flows)
+        masks = masks.to("cuda", dtype)
 
     generate_video(
         args=args,
@@ -305,6 +311,7 @@ if __name__ == "__main__":
         model_path=args.model_path,
         flow=video_flow,
         points=points,
+        masks=masks,
         lora_path=args.lora_path,
         lora_rank=args.lora_rank,
         output_path=args.output_path,

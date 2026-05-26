@@ -333,9 +333,9 @@ class MGF(nn.Module):
         )
         self.flow_cond_norm = FloatGroupNorm(32, self.out_channels)
 
-    def forward(self, h, flow, T):
-        if flow is not None:
-            gamma_flow = self.flow_gamma_spatial(flow)
+    def forward(self, h, flows, masks, T):
+        if flows is not None:
+            """gamma_flow = self.flow_gamma_spatial(flow)
             beta_flow = self.flow_beta_spatial(flow)
             _, _, hh, wh = beta_flow.shape
             gamma_flow = rearrange(gamma_flow, "(b f) c h w -> (b h w) c f", f=T)
@@ -344,5 +344,42 @@ class MGF(nn.Module):
             beta_flow = self.flow_beta_temporal(beta_flow)
             gamma_flow = rearrange(gamma_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
             beta_flow = rearrange(beta_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
-            h = h + self.flow_cond_norm(h) * gamma_flow + beta_flow
+            h = h + self.flow_cond_norm(h) * gamma_flow + beta_flow"""
+            delta_gamma_total = torch.zeros_like(h)
+            delta_beta_total = torch.zeros_like(h)
+            
+            B, N, C_m, T_m, H_m, W_m = masks.shape
+            H_h, W_h = h.shape[-2:]
+            
+            if T_m != T or H_m != H_h or W_m != W_h:
+                import torch.nn.functional as F
+                masks_flat = rearrange(masks, "b n c t h w -> (b n) c t h w")
+                masks_flat = F.interpolate(masks_flat, size=(T, H_h, W_h), mode="trilinear", align_corners=False)
+                masks = rearrange(masks_flat, "(b n) c t h w -> b n c t h w", b=B, n=N)
+            
+            masks_bt = rearrange(masks, "b n c t h w -> n (b t) c h w")
+            
+            for n in range(len(flows)):
+                flow = flows[n]
+                
+                gamma_flow = self.flow_gamma_spatial(flow)
+                beta_flow = self.flow_beta_spatial(flow)
+                
+                _, _, hh, wh = beta_flow.shape
+                
+                gamma_flow = rearrange(gamma_flow, "(b f) c h w -> (b h w) c f", f=T)
+                beta_flow = rearrange(beta_flow, "(b f) c h w -> (b h w) c f", f=T)
+                
+                gamma_flow = self.flow_gamma_temporal(gamma_flow)
+                beta_flow = self.flow_beta_temporal(beta_flow)
+                
+                gamma_flow = rearrange(gamma_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
+                beta_flow = rearrange(beta_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
+                
+                mask_n = masks_bt[n]
+                
+                delta_gamma_total += mask_n * gamma_flow
+                delta_beta_total += mask_n * beta_flow
+                
+            h = h + self.flow_cond_norm(h) * delta_gamma_total + delta_beta_total
         return h

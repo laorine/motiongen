@@ -127,7 +127,8 @@ class CogVideoXBlock(nn.Module):
         encoder_hidden_states: torch.Tensor,
         temb: torch.Tensor,
         image_rotary_emb: Optional[Tuple[torch.Tensor, torch.Tensor]] = None,
-        video_flow_feature: Optional[torch.Tensor] = None,
+        video_flow_feature: Optional[List[torch.Tensor]] = None,
+        masks: Optional[torch.Tensor] = None,
         fuser=None,
     ) -> torch.Tensor:
         text_seq_length = encoder_hidden_states.size(1)
@@ -138,10 +139,10 @@ class CogVideoXBlock(nn.Module):
         )
 
         if video_flow_feature is not None:
-            H, W = video_flow_feature.shape[-2:]
+            H, W = video_flow_feature[0].shape[-2:]
             T = norm_hidden_states.shape[1] // H // W
             h = rearrange(norm_hidden_states, "B (T H W) C -> (B T) C H W", H=H, W=W)
-            h = fuser(h, video_flow_feature, T=T)
+            h = fuser(h, video_flow_feature, masks, T=T)
             norm_hidden_states = rearrange(h, "(B T) C H W ->  B (T H W) C", T=T)
 
         # attention
@@ -463,6 +464,7 @@ class ToraTransformer3DModel(ModelMixin, ConfigMixin, PeftAdapterMixin):
         encoder_hidden_states: torch.Tensor,
         timestep: Union[int, float, torch.LongTensor],
         video_flow: Optional[torch.Tensor] = None,
+        masks: Optional[torch.Tensor] = None,
         timestep_cond: Optional[torch.Tensor] = None,
         ofs: Optional[Union[int, float, torch.LongTensor]] = None,
         image_rotary_emb: Optional[Tuple[torch.Tensor, torch.Tensor]] = None,
@@ -476,8 +478,21 @@ class ToraTransformer3DModel(ModelMixin, ConfigMixin, PeftAdapterMixin):
             lora_scale = 1.0
 
         if video_flow is not None:
-            video_flow = rearrange(video_flow, "b t d h w -> b d t h w")
-            video_flow_features = self.traj_extractor(video_flow)
+            B = hidden_states.shape[0]
+            N = video_flow.shape[0] // B
+
+            video_flow = rearrange(video_flow, "(b n) t c h w -> b n c t h w", b=B, n=N)
+
+            if masks is not None:
+                masks = rearrange(masks, "(b n) c t h w -> b n c t h w", b=B, n=N)
+
+            video_flow_features = []
+           
+            for n in range(N):
+               features_n = self.traj_extractor(video_flow[:, n])
+               video_flow_features.append(features_n)
+
+            video_flow_features_per_layer = [[video_flow_features[n][layer] for n in range(N)] for layer in range(len(video_flow_features[0]))]
 
         else:
             video_flow_features = None
@@ -534,7 +549,8 @@ class ToraTransformer3DModel(ModelMixin, ConfigMixin, PeftAdapterMixin):
                     encoder_hidden_states,
                     emb,
                     image_rotary_emb,
-                    video_flow_features[i],
+                    video_flow_features_per_layer[i] if video_flow_features_per_layer is not None else None,
+                    masks,
                     self.fuser[i],
                     **ckpt_kwargs,
                 )
@@ -544,7 +560,8 @@ class ToraTransformer3DModel(ModelMixin, ConfigMixin, PeftAdapterMixin):
                     encoder_hidden_states=encoder_hidden_states,
                     temb=emb,
                     image_rotary_emb=image_rotary_emb,
-                    video_flow_feature=video_flow_features[i] if video_flow_features is not None else None,
+                    video_flow_feature=video_flow_features_per_layer[i] if video_flow_features_per_layer is not None else None,
+                    masks=masks,
                     fuser=self.fuser[i],
                 )
 
