@@ -479,13 +479,25 @@ class ToraTransformer3DModel(ModelMixin, ConfigMixin, PeftAdapterMixin):
 
         if video_flow is not None:
             B, N, T, C, H, W = video_flow.shape
+            """
             video_flow_features_list = []
             for i in range(N):
                 video_flow_i = video_flow[:, i]
                 video_flow_i = rearrange(video_flow_i, "b t d h w -> b d t h w")
                 video_flow_features_list.append(self.traj_extractor(video_flow_i))
             #transpose list to [layer][N_object]
-            video_flow_features = [[video_flow_features_list[n][layer] for n in range(N)] for layer in range(len(self.transformer_blocks))]
+            video_flow_features = [[video_flow_features_list[n][layer] for n in range(N)] for layer in range(len(self.transformer_blocks))]"""
+            
+            video_flow_batched = rearrange(video_flow, "b N t d h w -> (b N) d t h w")
+            batched_features_list = self.traj_extractor(video_flow_batched)
+            video_flow_features = []
+            
+            #On redistribue les features par objet proprement
+            for layer_idx, batched_feat in enumerate(batched_features_list):
+                # batched_feat a la forme ( (B * N * T_latent), C, H, W )
+                feat = rearrange(batched_feat, "(b N t) c h w -> N (b t) c h w", b=B, N=N)
+                layer_features = [feat[i] for i in range(N)]
+                video_flow_features.append(layer_features)
 
             if video_mask is not None:
                 video_masks = []

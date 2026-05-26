@@ -359,13 +359,14 @@ class MGF(nn.Module):
                 betas.append(beta_flow)
                 resized_masks.append(mask_resized)
             
+            """
             for i, mask_r in enumerate(resized_masks):
                 coverage = (mask_r > 0.1).float().mean().item()
                 print(f"Mask {i} coverage at feature res: {coverage:.1%}")
             overlap = (resized_masks[0] > 0.1) & (resized_masks[1] > 0.1)
             print(f"Overlap: {overlap.float().mean().item():.1%}")
 
-            
+
             delta_gamma_total = torch.zeros_like(gammas[0])
             delta_beta_total = torch.zeros_like(betas[0])
             mask_sum = torch.zeros_like(resized_masks[0])
@@ -378,6 +379,26 @@ class MGF(nn.Module):
             # Normalize overlaps to prevent doubling the motion intensity
             norm = torch.clamp(mask_sum, min=1.0)  
             delta_gamma_total = delta_gamma_total / norm 
+            delta_beta_total = delta_beta_total / norm"""
+
+            mask_sum = torch.zeros_like(resized_masks[0])
+            for m in resized_masks:
+                mask_sum += m
+            
+            # Le masque de fond strict
+            bg_mask = torch.clamp(1.0 - mask_sum, min=0.0)
+            
+            # Initialisation avec le fond
+            delta_gamma_total = bg_mask * gammas[0]
+            delta_beta_total = bg_mask * betas[0]
+            
+            for gamma, beta, m in zip(gammas, betas, resized_masks):
+                delta_gamma_total += m * gamma
+                delta_beta_total += m * beta
+            
+            # Normalisation : empêche l'amplification des features là où les masques se chevauchent
+            norm = torch.clamp(bg_mask + mask_sum, min=1.0)
+            delta_gamma_total = delta_gamma_total / norm
             delta_beta_total = delta_beta_total / norm
                 
             h = h + self.flow_cond_norm(h) * delta_gamma_total + delta_beta_total
