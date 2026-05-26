@@ -57,3 +57,16 @@
 |                            |going in a straight line towards the middle right of the   |                   |
 |                            |frame.                                                     |                   | 
 +----------------------------+-----------------------------------------------------------+-------------------+
+|plane_and_balloonV2N        |A clear blue sky over a simple green meadow. A bright red  | spiral, line_1    |
+| branch: nadir_tests        |helium balloon floats upwards in a spiral motion. In the   |                   |
+|                            |foreground, a white paper airplane glides smoothly in a    |                   |
+|                            |perfect straight line from left to right.                  |                   |
++----------------------------+-----------------------------------------------------------+-------------------+
+|twoSquirrelsV2N             |Cinematic, high-detail footage of a lush forest floor with | wave, spital      |
+| branch: nadir_tests        |dappled sunlight. A fluffy red squirrel scampers along a   |                   |
+|                            |sinusoidal wave trajectory, leaping rhythmically over small|                   |
+|                            |mossy stones. Simultaneously, a small striped eastern      |                   |
+|                            |chipmunk follows a tight outward spiral trajectory.        |                   |
+|                            |Realistic fur textures, 4k resolution, natural lighting,   |                   |
+|                            |and fluid motion following the specified coordinate paths. |                   |
++----------------------------+-----------------------------------------------------------+-------------------+
