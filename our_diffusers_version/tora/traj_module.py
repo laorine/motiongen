@@ -359,6 +359,9 @@ class MGF(nn.Module):
             
             masks_bt = rearrange(masks, "b n c t h w -> n (b t) c h w")
             
+            gamma_total = None
+            beta_total = None
+            
             for n in range(len(flows)):
                 flow = flows[n]
                 
@@ -378,8 +381,12 @@ class MGF(nn.Module):
                 
                 mask_n = masks_bt[n]
                 
-                delta_gamma_total += mask_n * gamma_flow
-                delta_beta_total += mask_n * beta_flow
+                if gamma_total is None:
+                    gamma_total = gamma_flow
+                    beta_total = beta_flow
+                else:
+                    gamma_total = gamma_total * (1 - mask_n) + gamma_flow * mask_n
+                    beta_total = beta_total * (1 - mask_n) + beta_flow * mask_n
                 
-            h = h + self.flow_cond_norm(h) * delta_gamma_total + delta_beta_total
+            h = h + self.flow_cond_norm(h) * gamma_total + beta_total
         return h

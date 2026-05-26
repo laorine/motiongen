@@ -298,8 +298,8 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
 
         for i in range(num_frames):
             p = points[i]
-            cv2.circle(mask[i, 0], (p[0], p[1]), radius=60, color=1.0, thickness=-1)
-            mask[i, 0] = cv2.GaussianBlur(mask[i, 0], (0, 0), sigmaX=10, sigmaY=10)
+            cv2.circle(mask[i, 0], (p[0], p[1]), radius=120, color=1.0, thickness=-1)
+            mask[i, 0] = cv2.GaussianBlur(mask[i, 0], (0, 0), sigmaX=30, sigmaY=30)
 
         optical_flow = torch.tensor(optical_flow).to(device)
         mask = torch.tensor(mask).to(device)
