@@ -11,7 +11,7 @@ from diffusers import CogVideoXDPMScheduler
 from diffusers.schedulers import CogVideoXDDIMScheduler
 from diffusers.utils import load_image, load_video
 from einops import rearrange, repeat
-from tora.i2v_pipeline import ToraImageToVideoPipeline
+#from tora.i2v_pipeline import ToraImageToVideoPipeline
 from tora.t2v_pipeline import ToraPipeline
 from tora.traj_utils import process_traj
 from torchvision.utils import flow_to_image
