@@ -127,7 +127,7 @@ class CogVideoXBlock(nn.Module):
         encoder_hidden_states: torch.Tensor,
         temb: torch.Tensor,
         image_rotary_emb: Optional[Tuple[torch.Tensor, torch.Tensor]] = None,
-        video_flow_feature: Optional[List[torch.Tensor]] = None,
+        video_flow_feature: Optional[list[torch.Tensor]] = None,
         masks: Optional[torch.Tensor] = None,
         fuser=None,
     ) -> torch.Tensor:
