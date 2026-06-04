@@ -388,8 +388,8 @@ class MGF(nn.Module):
                 
                 print(f"routed1 shape: {routed1.shape}, routed2 shape: {routed2.shape}")
 
-                pf_1 = routed1.abs().mean(dim=(1, 2, 3)).detach().cpu().numpy()
-                pf_2 = routed2.abs().mean(dim=(1, 2, 3)).detach().cpu().numpy()
+                pf_1 = routed1.abs().mean(dim=(1, 2, 3)).float().detach().cpu().numpy()
+                pf_2 = routed2.abs().mean(dim=(1, 2, 3)).float().detach().cpu().numpy()
                 pf_1_str = "[" + ", ".join([f"{v:.4f}" for v in pf_1]) + "]"
                 pf_2_str = "[" + ", ".join([f"{v:.4f}" for v in pf_2]) + "]"
                 print(f"per-frame routed1:\n {pf_1_str}")
