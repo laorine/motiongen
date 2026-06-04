@@ -359,21 +359,21 @@ class MGF(nn.Module):
                 betas.append(beta_flow)
                 resized_masks.append(mask_resized)
             
+            print(f"\nNombre de flux (gammas) reçus par le module : {len(gammas)}")
+            
             if len(gammas) >= 2:
                 mask1 = resized_masks[0]
                 mask2 = resized_masks[1]
                 f1 = gammas[0]
                 f2 = gammas[1]
-                
-                # On utilise un attribut pour ne l'afficher qu'une seule fois par génération
-                if not hasattr(self, '_printed_mags') or not self._printed_mags:
-                    print("\n--- Diagnostics MGF (Layer) ---")
-                    print(f"mask1.sum(): {mask1.sum().item():.2f}")
-                    print(f"mask2.sum(): {mask2.sum().item():.2f}")
-                    print(f"(mask1 * f1).abs().mean(): {(mask1 * f1).abs().mean().item():.6f}")
-                    print(f"(mask2 * f2).abs().mean(): {(mask2 * f2).abs().mean().item():.6f}")
-                    print("-------------------------------\n")
-                    self._printed_mags = True
+                print(f"mask1.sum(): {mask1.sum().item():.2f}")
+                print(f"mask2.sum(): {mask2.sum().item():.2f}")
+                print(f"(mask1 * f1).abs().mean(): {(mask1 * f1).abs().mean().item():.6f}")
+                print(f"(mask2 * f2).abs().mean(): {(mask2 * f2).abs().mean().item():.6f}")
+            else:
+                print(f"Le modèle n'a reçu que {len(gammas)} flux")
+            print("--------------------------------------------\n")
+   
 
         
             
