@@ -338,7 +338,7 @@ if __name__ == "__main__":
         fps=args.fps,
     )
 
-    #dessiner masks sur video
+    #dessiner masks sur video (marche pas , à debuguer)
     if 'video_masks' in locals() and video_masks is not None:
         try:
             
