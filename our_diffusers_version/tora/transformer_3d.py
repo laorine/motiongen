@@ -494,7 +494,7 @@ class ToraTransformer3DModel(ModelMixin, ConfigMixin, PeftAdapterMixin):
             for layer_idx, batched_feat in enumerate(batched_features_list):
                 # batched_feat a pour dimension [78, 128, 30, 45]
                 # 'n' prend la valeur 3 (N_total). Einops calcule correctement T = 13
-                feat = rearrange(batched_feat, "(b n t) c h w -> n (b t) c h w", b=B, N=N_total)
+                feat = rearrange(batched_feat, "(b n t) c h w -> n (b t) c h w", b=B, n=N_total)
                 layer_features = [feat[i] for i in range(N_total)]
                 video_flow_features.append(layer_features)
 
