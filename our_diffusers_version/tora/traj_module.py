@@ -364,6 +364,7 @@ class MGF(nn.Module):
                 betas.append(beta_flow)
                 resized_masks.append(mask_resized)
 
+            global PRINT_DEBUG
             if len(gammas) >= 2 and PRINT_DEBUG:
                 print(f"\nNombre de flux (gammas) reçus par le module : {len(gammas)}")
 
@@ -377,7 +378,7 @@ class MGF(nn.Module):
                 print(f"(mask2 * f2).abs().mean(): {(mask2 * f2).abs().mean().item():.6f}")
                 PRINT_DEBUG = False         
    
-
+            global SAVED_MASK
             #sauvegarde mask
             if len(gammas) >= 2 and SAVED_MASK:
                 from torchvision.utils import save_image
