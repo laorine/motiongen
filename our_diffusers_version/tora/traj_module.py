@@ -372,10 +372,37 @@ class MGF(nn.Module):
                 mask2 = resized_masks[1]
                 f1 = gammas[0]
                 f2 = gammas[1]
+
+                routed1 = mask1 * f1
+                routed2 = mask2 * f2
+
+                f_routed_total = routed1 + routed2
+
+                print(f"f1 shape: {f1.shape}, f2 shape: {f2.shape}")
+                print(f"mask1 shape: {mask1.shape}, mask2 shape: {mask2.shape}")
+
                 print(f"mask1.sum(): {mask1.sum().item():.2f}")
                 print(f"mask2.sum(): {mask2.sum().item():.2f}")
-                print(f"(mask1 * f1).abs().mean(): {(mask1 * f1).abs().mean().item():.6f}")
-                print(f"(mask2 * f2).abs().mean(): {(mask2 * f2).abs().mean().item():.6f}")
+                print(f"(mask1 * f1).abs().mean(): {(routed1).abs().mean().item():.6f}")
+                print(f"(mask2 * f2).abs().mean(): {(routed2).abs().mean().item():.6f}")
+                
+                print(f"routed1 shape: {routed1.shape}, routed2 shape: {routed2.shape}")
+
+                pf_1 = routed1.abs().mean(dim=(1, 2, 3)).detach().cpu().numpy()
+                pf_2 = routed2.abs().mean(dim=(1, 2, 3)).detach().cpu().numpy()
+                pf_1_str = "[" + ", ".join([f"{v:.4f}" for v in pf_1]) + "]"
+                pf_2_str = "[" + ", ".join([f"{v:.4f}" for v in pf_2]) + "]"
+                print(f"per-frame routed1:\n {pf_1_str}")
+                print(f"per-frame routed2:\n {pf_2_str}")
+                
+                print(f"f1-f2 diff: {(f1 - f2).abs().mean().item():.6f}")
+                print(f"routed diff: {(routed1 - routed2).abs().mean().item():.6f}")
+
+                # On utilise f1 comme proxy pour f_original
+                print(f"original norm (proxy f1): {f1.abs().mean().item():.6f}")
+                print(f"routed norm: {f_routed_total.abs().mean().item():.6f}")
+                print(f"difference: {(f1 - f_routed_total).abs().mean().item():.6f}")
+                      
                 PRINT_DEBUG = False         
    
             global SAVED_MASK
@@ -402,6 +429,11 @@ class MGF(nn.Module):
                 delta_gamma_total += m * gamma
                 delta_beta_total += m * beta
             
-                
-            h = h + self.flow_cond_norm(h) * delta_gamma_total + delta_beta_total
+            alpha = 0.25
+            
+            delta_gamma_final = (1 - alpha) * gammas[0] + alpha * delta_gamma_total
+            delta_beta_final = (1 - alpha) * betas[0] + alpha * delta_beta_total
+            
+            h = h + self.flow_cond_norm(h) * delta_gamma_final + delta_beta_final
+            #h = h + self.flow_cond_norm(h) * delta_gamma_total + delta_beta_total
         return h

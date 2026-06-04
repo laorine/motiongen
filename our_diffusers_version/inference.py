@@ -365,14 +365,12 @@ if __name__ == "__main__":
                 if mask_np.shape[0] > 0:
                     m1 = mask_np[0, t, :, :, 0] # [H, W]
                     m1 = cv2.resize(m1, (frame.shape[1], frame.shape[0]))
-                    overlay[:, :, 0] += m1 * 255 
-                    
+                    overlay[:, :, 0] = overlay[:, :, 0] + (m1 * 255.0)                    
                 # Masque de la Trajectoire 2 -> BLEU (Canal 2 en RGB)
                 if mask_np.shape[0] > 1:
                     m2 = mask_np[1, t, :, :, 0] # [H, W]
                     m2 = cv2.resize(m2, (frame.shape[1], frame.shape[0]))
-                    overlay[:, :, 2] += m2 * 255 
-                    
+                    overlay[:, :, 2] = overlay[:, :, 2] + (m2 * 255.0)                    
                 overlay = np.clip(overlay, 0, 255).astype(np.uint8)
                 
                 # Fusionner l'image d'origine (70%) et les masques (50%)
