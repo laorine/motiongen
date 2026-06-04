@@ -306,11 +306,17 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
         #apply gaussian blur to smoothen the mask
         for t in range(num_frames):
             mask[t] = cv2.GaussianBlur(mask[t], (0, 0), sigmaX=10, sigmaY=10)
-            # cv2 removes the trailing channel dimension during blur, so we reshape it back
-            #mask[t] = blurred.reshape(video_size[0], video_size[1], 1)
-
+            max_val = mask[t].max()
+            if max_val > 1e-8:
+                mask[t] = mask[t] / max_val
+        
         for i in range(1, num_frames):
             optical_flow[i] = cv2.filter2D(optical_flow[i], -1, blur_kernel)
+        
+        print("mask max:", mask.max())
+        print("mask sum per frame:", mask.sum(axis=(1,2)).min(), mask.sum(axis=(1,2)).max())
+        print("flow norm:", np.linalg.norm(optical_flow, axis=-1).mean())
+
         
         mask = np.expand_dims(mask, axis=-1)  # add channel dimension back to mask (T,H,W,1)
         optical_flows.append(torch.tensor(optical_flow).to(device))
