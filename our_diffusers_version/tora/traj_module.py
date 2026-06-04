@@ -21,6 +21,11 @@ import torch.nn as nn
 import torch.nn.functional as F
 from einops import rearrange, reduce
 
+PRINT_DEBUG = True 
+SAVED_MASK = True
+
+
+
 
 def avg_pool_nd(dims, *args, **kwargs):
     """
@@ -359,7 +364,6 @@ class MGF(nn.Module):
                 betas.append(beta_flow)
                 resized_masks.append(mask_resized)
 
-            PRINT_DEBUG = True          
             if len(gammas) >= 2 and PRINT_DEBUG:
                 print(f"\nNombre de flux (gammas) reçus par le module : {len(gammas)}")
 
@@ -375,7 +379,6 @@ class MGF(nn.Module):
    
 
             #sauvegarde mask
-            SAVED_MASK = True
             if len(gammas) >= 2 and SAVED_MASK:
                 from torchvision.utils import save_image
                 
