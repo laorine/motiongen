@@ -338,48 +338,64 @@ if __name__ == "__main__":
         fps=args.fps,
     )
 
-    #dessiner masks sur video (marche pas , à debuguer)
+    #dessiner masks sur video 
     if 'video_masks' in locals() and video_masks is not None:
         try:
-            
+            import imageio
+            import numpy as np
+            import cv2
             
             print("\n[Debug] Superposition des masques sur la vidéo en cours...")
             
-            # 1. Charger la vidéo qui vient d'être générée par le modèle
             reader = imageio.get_reader(args.output_path)
             frames = [frame for frame in reader]
             reader.close()
             
-            # 2. Récupérer les masques (venant de process_traj)
-            # Shape originale : [N, T, H, W, 1]
-            mask_np = video_masks.cpu().numpy() 
+            # 1. Récupération et nettoyage robuste des dimensions
+            # On détache du GPU et on convertit en float32 Numpy
+            mask_np = video_masks.detach().cpu().float().numpy() 
+            
+            print(f"[Debug] Shape des masques brute : {mask_np.shape}")
+            
+            # Squeeze retire toutes les dimensions qui valent 1 (ex: Batch=1, Channels=1)
+            mask_np = np.squeeze(mask_np) 
+            
+            # Sécurité : Si après squeeze on n'a que 3 dimensions [Frames, H, W] (1 seul objet)
+            if len(mask_np.shape) == 3:
+                mask_np = np.expand_dims(mask_np, axis=0) # On force [1, Frames, H, W]
+                
+            print(f"[Debug] Shape après nettoyage : {mask_np.shape}")
+            
+            n_objects = mask_np.shape[0]
+            n_frames_mask = mask_np.shape[1]
             
             blended_frames = []
             for t, frame in enumerate(frames):
-                if t >= mask_np.shape[1]: 
+                # On arrête si on a dépassé le VRAI nombre de frames du masque
+                if t >= n_frames_mask: 
                     break
                 
                 overlay = np.zeros_like(frame, dtype=np.float32)
                 
-                # Masque de la Trajectoire 1 -> ROUGE (Canal 0 en RGB)
-                if mask_np.shape[0] > 0:
-                    m1 = mask_np[0, t, :, :, 0] # [H, W]
-                    m1 = cv2.resize(m1, (frame.shape[1], frame.shape[0]))
-                    overlay[:, :, 0] = overlay[:, :, 0] + (m1 * 255.0)                    
-                # Masque de la Trajectoire 2 -> BLEU (Canal 2 en RGB)
-                if mask_np.shape[0] > 1:
-                    m2 = mask_np[1, t, :, :, 0] # [H, W]
-                    m2 = cv2.resize(m2, (frame.shape[1], frame.shape[0]))
-                    overlay[:, :, 2] = overlay[:, :, 2] + (m2 * 255.0)                    
+                # Masque Objet 1 (Rouge)
+                if n_objects > 0:
+                    m1 = mask_np[0, t] # Devient [H, W]
+                    m1 = cv2.resize(m1, (frame.shape[1], frame.shape[0]), interpolation=cv2.INTER_AREA)
+                    overlay[:, :, 0] = overlay[:, :, 0] + (m1 * 255.0)
+                    
+                # Masque Objet 2 (Bleu)
+                if n_objects > 1:
+                    m2 = mask_np[1, t] # Devient [H, W]
+                    m2 = cv2.resize(m2, (frame.shape[1], frame.shape[0]), interpolation=cv2.INTER_AREA)
+                    overlay[:, :, 2] = overlay[:, :, 2] + (m2 * 255.0)
+                    
                 overlay = np.clip(overlay, 0, 255).astype(np.uint8)
-                
-                # Fusionner l'image d'origine (70%) et les masques (50%)
                 blended = cv2.addWeighted(frame, 0.7, overlay, 0.5, 0)
                 blended_frames.append(blended)
                 
-            # 3. Sauvegarder la nouvelle vidéo de debug
             debug_path = args.output_path.replace(".mp4", "_masks_overlay.mp4")
-            imageio.mimsave(debug_path, blended_frames, fps=8)
+            # fps=8 ou la valeur de ta vidéo générée
+            imageio.mimsave(debug_path, blended_frames, fps=8) 
             print(f"[Succès] Vidéo de diagnostic sauvegardée : {debug_path}\n")
             
         except Exception as e:
