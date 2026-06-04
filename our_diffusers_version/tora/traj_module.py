@@ -366,50 +366,26 @@ class MGF(nn.Module):
                 if i < len(masks):
                     mask = masks[i]
                     mask_resized = F.interpolate(mask, size=(hh, wh), mode="area")
-                    resized_masks.append(mask_resized)
+                    resized_masks.append(mask_resized)            
+        
+            delta_gamma_total = gammas[0].clone()
+            delta_beta_total = betas[0].clone()
+            
+            #  On vient incruster l'objet 2 (et les suivants s'il y en a) par-dessus
+            for i in range(1, len(gammas)):
+                m = resized_masks[i]
+                # Interpolation linéaire stricte : (1 - Masque) * Base + Masque * Nouvel_Objet
+                delta_gamma_total = (1.0 - m) * delta_gamma_total + m * gammas[i]
+                delta_beta_total = (1.0 - m) * delta_beta_total + m * betas[i]
+
+            
 
             global PRINT_DEBUG
-            
-        
-            gamma_bg = gammas[-1]  # Le biais naturel du modèle (Norme ~0.131)
-            beta_bg = betas[-1]
-            
-            obj_gammas = gammas[:-1]
-            obj_betas = betas[:-1]
 
-            mask_sum = torch.zeros_like(resized_masks[0])
-            for m in resized_masks:
-                mask_sum += m
-            
-            # bg_mask : Il vaut 1.0 là où il n'y a AUCUN masque d'objet
-            bg_mask = torch.clamp(1.0 - mask_sum, min=0.0)
-            
-            # 1. On tapisse le fond avec le biais naturel pour contrer l'effet Out-of-Distribution !
-            delta_gamma_total = bg_mask * gamma_bg
-            delta_beta_total = bg_mask * beta_bg
-            
-            #delta_gamma_total = torch.zeros_like(gammas[0])
-            #delta_beta_total = torch.zeros_like(betas[0])
-           
-            for gamma, beta, m in zip(obj_gammas, obj_betas, resized_masks):
-                delta_gamma_total += m * gamma
-                delta_beta_total += m * beta
-            
-            norm = torch.clamp(bg_mask + mask_sum, min=1.0)
-            delta_gamma_total = delta_gamma_total / norm
-            delta_beta_total = delta_beta_total / norm
 
             if len(gammas) >= 3 and PRINT_DEBUG:
-                print("\n=== VÉRIFICATION FINALE (RÉSOLUTION OOD) ===")
-                # La cible : l'énergie naturelle du modèle
-                norm_cible = gamma_bg.abs().mean().item()
-                # Le résultat : l'énergie de notre tenseur hybride
-                norm_obtenue = delta_gamma_total.abs().mean().item()
-                
-                print(f"Norme du fond naturel (Cible) : {norm_cible:.6f}")
-                print(f"Norme de notre routage final  : {norm_obtenue:.6f}")
-                print(f"Différence absolue            : {abs(norm_cible - norm_obtenue):.6f}")
-                
+                print(f"Norme attendue (gammas[0]) : {gammas[0].abs().mean().item():.6f}")
+                print(f"Norme Routage Final        : {delta_gamma_total.abs().mean().item():.6f}")
                 
                 PRINT_DEBUG = False  
 

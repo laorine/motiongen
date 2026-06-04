@@ -478,30 +478,23 @@ class ToraTransformer3DModel(ModelMixin, ConfigMixin, PeftAdapterMixin):
             lora_scale = 1.0
 
         if video_flow is not None:
-            B, N_obj, T, C, H, W = video_flow.shape
-            N_total = N_obj + 1
+            B, N, T, C, H, W = video_flow.shape
+
             
-            # ajout flux vide pour le background
-            zero_flow = torch.zeros((B, 1, T, C, H, W), device=video_flow.device, dtype=video_flow.dtype)
-            video_flow_with_bg = torch.cat([video_flow, zero_flow], dim=1)
-            #
-            
-            video_flow_batched = rearrange(video_flow_with_bg, "b n t d h w -> (b n) d t h w")
+            video_flow_batched = rearrange(video_flow, "b n t d h w -> (b n) d t h w")
             batched_features_list = self.traj_extractor(video_flow_batched)
             video_flow_features = []
             
             #On redistribue les features par objet proprement
             for layer_idx, batched_feat in enumerate(batched_features_list):
-                # batched_feat a pour dimension [78, 128, 30, 45]
-                # 'n' prend la valeur 3 (N_total). Einops calcule correctement T = 13
-                feat = rearrange(batched_feat, "(b n t) c h w -> n (b t) c h w", b=B, n=N_total)
-                layer_features = [feat[i] for i in range(N_total)]
+                feat = rearrange(batched_feat, "(b n t) c h w -> n (b t) c h w", b=B, n=N)
+                layer_features = [feat[i] for i in range(N)]
                 video_flow_features.append(layer_features)
 
             if video_mask is not None:
                 video_masks = []
                 pt = self.config.patch_size_t if self.config.patch_size_t is not None else 1    
-                for i in range(N_obj):
+                for i in range(N):
                     video_mask_i = video_mask[:, i]
                     video_mask_i = video_mask_i[:, ::pt]
                     video_mask_i = rearrange(video_mask_i, "b t c h w -> (b t) c h w")
