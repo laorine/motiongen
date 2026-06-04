@@ -314,6 +314,7 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
                 obj_id = len(optical_flows) + 1
                 mask_vis = (mask[t] * 255).astype(np.uint8)
                 cv2.imwrite(f"mask_{obj_id}_before.png", mask_vis)
+                print("masked_before savec for object", obj_id)
         
         for i in range(1, num_frames):
             optical_flow[i] = cv2.filter2D(optical_flow[i], -1, blur_kernel)
