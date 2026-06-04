@@ -338,4 +338,53 @@ if __name__ == "__main__":
         fps=args.fps,
     )
 
+    #dessiner masks sur video
+    if 'video_masks' in locals() and video_masks is not None:
+        try:
+            
+            
+            print("\n[Debug] Superposition des masques sur la vidéo en cours...")
+            
+            # 1. Charger la vidéo qui vient d'être générée par le modèle
+            reader = imageio.get_reader(args.output_path)
+            frames = [frame for frame in reader]
+            reader.close()
+            
+            # 2. Récupérer les masques (venant de process_traj)
+            # Shape originale : [N, T, H, W, 1]
+            mask_np = video_masks.cpu().numpy() 
+            
+            blended_frames = []
+            for t, frame in enumerate(frames):
+                if t >= mask_np.shape[1]: 
+                    break
+                
+                overlay = np.zeros_like(frame, dtype=np.float32)
+                
+                # Masque de la Trajectoire 1 -> ROUGE (Canal 0 en RGB)
+                if mask_np.shape[0] > 0:
+                    m1 = mask_np[0, t, :, :, 0] # [H, W]
+                    m1 = cv2.resize(m1, (frame.shape[1], frame.shape[0]))
+                    overlay[:, :, 0] += m1 * 255 
+                    
+                # Masque de la Trajectoire 2 -> BLEU (Canal 2 en RGB)
+                if mask_np.shape[0] > 1:
+                    m2 = mask_np[1, t, :, :, 0] # [H, W]
+                    m2 = cv2.resize(m2, (frame.shape[1], frame.shape[0]))
+                    overlay[:, :, 2] += m2 * 255 
+                    
+                overlay = np.clip(overlay, 0, 255).astype(np.uint8)
+                
+                # Fusionner l'image d'origine (70%) et les masques (50%)
+                blended = cv2.addWeighted(frame, 0.7, overlay, 0.5, 0)
+                blended_frames.append(blended)
+                
+            # 3. Sauvegarder la nouvelle vidéo de debug
+            debug_path = args.output_path.replace(".mp4", "_masks_overlay.mp4")
+            imageio.mimsave(debug_path, blended_frames, fps=8)
+            print(f"[Succès] Vidéo de diagnostic sauvegardée : {debug_path}\n")
+            
+        except Exception as e:
+            print(f"[Erreur] Impossible de dessiner sur la vidéo : {e}")
+
     print(f"max_memory_allocated: {torch.cuda.max_memory_allocated() / 1024 ** 3 :.2f} GiB")

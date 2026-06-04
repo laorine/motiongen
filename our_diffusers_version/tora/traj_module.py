@@ -358,10 +358,10 @@ class MGF(nn.Module):
                 gammas.append(gamma_flow)
                 betas.append(beta_flow)
                 resized_masks.append(mask_resized)
-            
-            print(f"\nNombre de flux (gammas) reçus par le module : {len(gammas)}")
-            
-            if len(gammas) >= 2:
+                        
+            if len(gammas) >= 2 and not hasattr(self, '_printed_debug_info'):
+                print(f"\nNombre de flux (gammas) reçus par le module : {len(gammas)}")
+
                 mask1 = resized_masks[0]
                 mask2 = resized_masks[1]
                 f1 = gammas[0]
@@ -370,11 +370,24 @@ class MGF(nn.Module):
                 print(f"mask2.sum(): {mask2.sum().item():.2f}")
                 print(f"(mask1 * f1).abs().mean(): {(mask1 * f1).abs().mean().item():.6f}")
                 print(f"(mask2 * f2).abs().mean(): {(mask2 * f2).abs().mean().item():.6f}")
-            else:
-                print(f"Le modèle n'a reçu que {len(gammas)} flux")
-            print("--------------------------------------------\n")
+                self._printed_debug_info = True
+         
    
 
+            #sauvegarde mask
+            if len(gammas) >= 2 and not hasattr(self, '_saved_masks'):
+
+                
+                # resized_masks[0] a la forme [Batch, T, H, W]. On prend le premier batch et la première frame [0, 0]
+                m1 = resized_masks[0][0, 0].float().unsqueeze(0) # -> [1, H, W]
+                m2 = resized_masks[1][0, 0].float().unsqueeze(0)
+                
+                # Sauvegarde en image PNG 
+                torchvision.utils.save_image(m1, "mask_1_latent.png", normalize=True)
+                torchvision.utils.save_image(m2, "mask_2_latent.png", normalize=True)
+                
+                print("\n[!] Masques latents sauvegardés (mask_1_latent.png, and mask_2_latent.png)")
+                self._saved_masks = True
         
             
             delta_gamma_total = torch.zeros_like(gammas[0])
