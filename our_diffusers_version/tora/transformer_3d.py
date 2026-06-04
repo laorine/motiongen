@@ -479,16 +479,13 @@ class ToraTransformer3DModel(ModelMixin, ConfigMixin, PeftAdapterMixin):
 
         if video_flow is not None:
             B, N, T, C, H, W = video_flow.shape
-            """
-            video_flow_features_list = []
-            for i in range(N):
-                video_flow_i = video_flow[:, i]
-                video_flow_i = rearrange(video_flow_i, "b t d h w -> b d t h w")
-                video_flow_features_list.append(self.traj_extractor(video_flow_i))
-            #transpose list to [layer][N_object]
-            video_flow_features = [[video_flow_features_list[n][layer] for n in range(N)] for layer in range(len(self.transformer_blocks))]"""
             
-            video_flow_batched = rearrange(video_flow, "b N t d h w -> (b N) d t h w")
+            # ajout flux vide pour le background
+            zero_flow = torch.zeros((B, 1, T, C, H, W), device=video_flow.device, dtype=video_flow.dtype)
+            video_flow_with_bg = torch.cat([video_flow, zero_flow], dim=1)
+            #
+            
+            video_flow_batched = rearrange(video_flow_with_bg, "b N t d h w -> (b N) d t h w")
             batched_features_list = self.traj_extractor(video_flow_batched)
             video_flow_features = []
             

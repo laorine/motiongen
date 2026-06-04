@@ -344,7 +344,8 @@ class MGF(nn.Module):
             betas = []
             resized_masks = []
 
-            for flow, mask in zip(flows, masks):
+            for i in range(len(flows)):
+                flow = flows[i]
                 gamma_flow = self.flow_gamma_spatial(flow)
                 beta_flow = self.flow_beta_spatial(flow)
 
@@ -358,82 +359,59 @@ class MGF(nn.Module):
                 gamma_flow = rearrange(gamma_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
                 beta_flow = rearrange(beta_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
 
-                mask_resized = F.interpolate(mask, size=(hh, wh), mode="area") # dynamically resize the mask to match the current feature resoltution
 
                 gammas.append(gamma_flow)
                 betas.append(beta_flow)
-                resized_masks.append(mask_resized)
+
+                if i < len(masks):
+                    mask = masks[i]
+                    mask_resized = F.interpolate(mask, size=(hh, wh), mode="area")
+                    resized_masks.append(mask_resized)
 
             global PRINT_DEBUG
-            if len(gammas) >= 2 and PRINT_DEBUG:
-                print(f"\nNombre de flux (gammas) reçus par le module : {len(gammas)}")
-
-                mask1 = resized_masks[0]
-                mask2 = resized_masks[1]
-                f1 = gammas[0]
-                f2 = gammas[1]
-
-                routed1 = mask1 * f1
-                routed2 = mask2 * f2
-
-                f_routed_total = routed1 + routed2
-
-                print(f"f1 shape: {f1.shape}, f2 shape: {f2.shape}")
-                print(f"mask1 shape: {mask1.shape}, mask2 shape: {mask2.shape}")
-
-                print(f"mask1.sum(): {mask1.sum().item():.2f}")
-                print(f"mask2.sum(): {mask2.sum().item():.2f}")
-                print(f"(mask1 * f1).abs().mean(): {(routed1).abs().mean().item():.6f}")
-                print(f"(mask2 * f2).abs().mean(): {(routed2).abs().mean().item():.6f}")
-                
-                print(f"routed1 shape: {routed1.shape}, routed2 shape: {routed2.shape}")
-
-                pf_1 = routed1.abs().mean(dim=(1, 2, 3)).float().detach().cpu().numpy()
-                pf_2 = routed2.abs().mean(dim=(1, 2, 3)).float().detach().cpu().numpy()
-                pf_1_str = "[" + ", ".join([f"{v:.4f}" for v in pf_1]) + "]"
-                pf_2_str = "[" + ", ".join([f"{v:.4f}" for v in pf_2]) + "]"
-                print(f"per-frame routed1:\n {pf_1_str}")
-                print(f"per-frame routed2:\n {pf_2_str}")
-                
-                print(f"f1-f2 diff: {(f1 - f2).abs().mean().item():.6f}")
-                print(f"routed diff: {(routed1 - routed2).abs().mean().item():.6f}")
-
-                # On utilise f1 comme proxy pour f_original
-                print(f"original norm (proxy f1): {f1.abs().mean().item():.6f}")
-                print(f"routed norm: {f_routed_total.abs().mean().item():.6f}")
-                print(f"difference: {(f1 - f_routed_total).abs().mean().item():.6f}")
-                      
-                PRINT_DEBUG = False         
-   
-            global SAVED_MASK
-            #sauvegarde mask
-            if len(gammas) >= 2 and SAVED_MASK:
-                from torchvision.utils import save_image
-                
-                # resized_masks[0] a la forme [Batch, T, H, W]. On prend le premier batch et la première frame [0, 0]
-                m1 = resized_masks[0][0, 0].float().unsqueeze(0) # -> [1, H, W]
-                m2 = resized_masks[1][0, 0].float().unsqueeze(0)
-                
-                # Sauvegarde en image PNG 
-                save_image(m1, "mask_1_latent.png", normalize=True)
-                save_image(m2, "mask_2_latent.png", normalize=True)
-                
-                print("\n[!] Masques latents sauvegardés (mask_1_latent.png, and mask_2_latent.png)")
-                SAVED_MASK = False
-        
             
-            delta_gamma_total = torch.zeros_like(gammas[0])
-            delta_beta_total = torch.zeros_like(betas[0])
+        
+            gamma_bg = gammas[-1]  # Le biais naturel du modèle (Norme ~0.131)
+            beta_bg = betas[-1]
+            
+            obj_gammas = gammas[:-1]
+            obj_betas = betas[:-1]
+
+            mask_sum = torch.zeros_like(resized_masks[0])
+            for m in resized_masks:
+                mask_sum += m
+            
+            # bg_mask : Il vaut 1.0 là où il n'y a AUCUN masque d'objet
+            bg_mask = torch.clamp(1.0 - mask_sum, min=0.0)
+            
+            # 1. On tapisse le fond avec le biais naturel pour contrer l'effet Out-of-Distribution !
+            delta_gamma_total = bg_mask * gamma_bg
+            delta_beta_total = bg_mask * beta_bg
+            
+            #delta_gamma_total = torch.zeros_like(gammas[0])
+            #delta_beta_total = torch.zeros_like(betas[0])
            
-            for gamma, beta, m in zip(gammas, betas, resized_masks):
+            for gamma, beta, m in zip(obj_gammas, obj_betas, resized_masks):
                 delta_gamma_total += m * gamma
                 delta_beta_total += m * beta
             
-            alpha = 0.25
-            
-            delta_gamma_final = (1 - alpha) * gammas[0] + alpha * delta_gamma_total
-            delta_beta_final = (1 - alpha) * betas[0] + alpha * delta_beta_total
-            
-            h = h + self.flow_cond_norm(h) * delta_gamma_final + delta_beta_final
-            #h = h + self.flow_cond_norm(h) * delta_gamma_total + delta_beta_total
+            norm = torch.clamp(bg_mask + mask_sum, min=1.0)
+            delta_gamma_total = delta_gamma_total / norm
+            delta_beta_total = delta_beta_total / norm
+
+            if len(gammas) >= 3 and PRINT_DEBUG:
+                print("\n=== VÉRIFICATION FINALE (RÉSOLUTION OOD) ===")
+                # La cible : l'énergie naturelle du modèle
+                norm_cible = gamma_bg.abs().mean().item()
+                # Le résultat : l'énergie de notre tenseur hybride
+                norm_obtenue = delta_gamma_total.abs().mean().item()
+                
+                print(f"Norme du fond naturel (Cible) : {norm_cible:.6f}")
+                print(f"Norme de notre routage final  : {norm_obtenue:.6f}")
+                print(f"Différence absolue            : {abs(norm_cible - norm_obtenue):.6f}")
+                
+                
+                PRINT_DEBUG = False  
+
+            h = h + self.flow_cond_norm(h) * delta_gamma_total + delta_beta_total
         return h
