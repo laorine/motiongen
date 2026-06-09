@@ -723,9 +723,8 @@ class ToraPipeline(DiffusionPipeline, CogVideoXLoraLoaderMixin):
         )
 
         if masks is not None:
-            masks_latent = masks.permute(0,2,1,3,4)
             masks_latent = torch.nn.functional.avg_pool3d(
-                masks_latent, 
+                masks, 
                 kernel_size=(self.vae_scale_factor_temporal, self.vae_scale_factor_spatial, self.vae_scale_factor_spatial),
                 stride=(self.vae_scale_factor_temporal, self.vae_scale_factor_spatial, self.vae_scale_factor_spatial)
             )
