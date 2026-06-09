@@ -335,54 +335,55 @@ class MGF(nn.Module):
 
     def forward(self, h, flows, masks, T):
         if flows is not None:
-            """gamma_flow = self.flow_gamma_spatial(flow)
-            beta_flow = self.flow_beta_spatial(flow)
-            _, _, hh, wh = beta_flow.shape
-            gamma_flow = rearrange(gamma_flow, "(b f) c h w -> (b h w) c f", f=T)
-            beta_flow = rearrange(beta_flow, "(b f) c h w -> (b h w) c f", f=T)
-            gamma_flow = self.flow_gamma_temporal(gamma_flow)
-            beta_flow = self.flow_beta_temporal(beta_flow)
-            gamma_flow = rearrange(gamma_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
-            beta_flow = rearrange(beta_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
-            h = h + self.flow_cond_norm(h) * gamma_flow + beta_flow"""
-            delta_gamma_total = torch.zeros_like(h)
-            delta_beta_total = torch.zeros_like(h)
+            from einops import repeat
             
-            B, N, C_m, T_m, H_m, W_m = masks.shape
-            H_h, W_h = h.shape[-2:]
+            B_cfg = h.shape[0] // T
             
-            if T_m != T or H_m != H_h or W_m != W_h:
-                import torch.nn.functional as F
-                masks_flat = rearrange(masks, "b n c t h w -> (b n) c t h w")
+            N = flows.shape[0] // (B_cfg * T)
+            
+            flows_separated = rearrange(flows, "(b n t) c h w -> n (b t) c h w", b=B_cfg, n=N, t=T)
+            
+            if masks is not None:
+                _, _, H_h, W_h = h.shape
+                
+                masks_flat = rearrange(masks, "n c t h w -> n c t h w")
+                
                 masks_flat = F.interpolate(masks_flat, size=(T, H_h, W_h), mode="trilinear", align_corners=False)
-                masks = rearrange(masks_flat, "(b n) c t h w -> b n c t h w", b=B, n=N)
-            
-            masks_bt = rearrange(masks, "b n c t h w -> n (b t) c h w")
-            
+                
+                masks_flat = repeat(masks_flat, "n c t h w -> n c (b t) h w", b=B_cfg)
+                
+                masks_bt = rearrange(masks_flat, "n c bt h w -> n bt c h w")
+            else:
+                masks_bt = None
+                
             gamma_total = 0
             beta_total = 0
             
-            for n in range(len(flows)):
-                flow = flows[n]
+            for n in range(N):
+                flow = flows_separated[n]
                 
                 gamma_flow = self.flow_gamma_spatial(flow)
                 beta_flow = self.flow_beta_spatial(flow)
                 
                 _, _, hh, wh = beta_flow.shape
                 
-                gamma_flow = rearrange(gamma_flow, "(b f) c h w -> (b h w) c f", f=T)
-                beta_flow = rearrange(beta_flow, "(b f) c h w -> (b h w) c f", f=T)
+                gamma_flow = rearrange(gamma_flow, "(b t) c h w -> (b h w) c t", b=B_cfg, t=T)
+                beta_flow = rearrange(beta_flow, "(b t) c h w -> (b h w) c t", b=B_cfg, t=T)
                 
                 gamma_flow = self.flow_gamma_temporal(gamma_flow)
                 beta_flow = self.flow_beta_temporal(beta_flow)
                 
-                gamma_flow = rearrange(gamma_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
-                beta_flow = rearrange(beta_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
+                gamma_flow = rearrange(gamma_flow, "(b h w) c t -> (b t) c h w", b=B_cfg, h=hh, w=wh)
+                beta_flow = rearrange(beta_flow, "(b h w) c t -> (b t) c h w", b=B_cfg, h=hh, w=wh)
                 
-                mask_n = masks_bt[n]
-                
-                gamma_total = gamma_total + (gamma_flow * mask_n)
-                beta_total = beta_total + (beta_flow * mask_n)
-                
+                if masks_bt is not None:
+                    mask_n = masks_bt[n]
+                    gamma_total = gamma_total + (gamma_flow * mask_n)
+                    beta_total = beta_total + (beta_flow * mask_n)
+                else:
+                    gamma_total = gamma_total + gamma_flow
+                    beta_total = beta_total + beta_flow
+                    
             h = h + self.flow_cond_norm(h) * gamma_total + beta_total
+            
         return h
