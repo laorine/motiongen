@@ -101,6 +101,10 @@ Did an easy set up of our git in the VM so that everyone can create his branch w
 
 #### 25/05 :
 - Nadir : Generation of a video using an already used prompt to check if the model is still working fine. Some previous generation were a little strange with a style too simple, almost bugged. I also started to adapt the model to what Ms Messaoud asked us, and finished to adapt inference.py, traj_utils.py and transformer_3d.py.
+- Laorine : Worked over the week-end on trying to understand better why the new method does not work. Asked the supervisor for help.
 
 #### 26/05 :
 - Nadir : Finished the implementation of Ms Messaoud's proposition. Two videos have been generated using this new model without any problem during the process, but both of them aren't that great. The first video only shows one object, while the second messes up with the two objects. (plane_and_balloonV2N.mp4, twoSquirrelsV2N.mp4)
+
+#### 04/06 :
+- Laorine : The supervisor answerd my questions. I worked with her all day via a chat in order to debug the new method. The more we dig into it the more we realize that the masks that we implemented seem to destabilizes too much the model. We are thinking about making the final presentation about prooving why it does not work without retraining.
