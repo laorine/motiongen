@@ -70,3 +70,39 @@
 |                            |Realistic fur textures, 4k resolution, natural lighting,   |                   |
 |                            |and fluid motion following the specified coordinate paths. |                   |
 +----------------------------+-----------------------------------------------------------+-------------------+
+|autumn                      |A vibrant red autumn leaf falls straight down gracefully in|line_v, line_h     |
+| branch: nadir_tests (V3N)  |the foreground, crossing paths with a small yellow bird    |                   |
+|                            |that flies smoothly horizontally from left to right. The   |                   |
+|                            |scene is set against a softly blurred, serene green forest |                   |
+|                            |background.                                                |                   |
++----------------------------+-----------------------------------------------------------+-------------------+
+|city                        |A photorealistic, high-resolution cinematic shot of an     |line_h, line_v     |
+| branch: nadir_tests (V3N)  |elevated urban railway viaduct during a misty, overcast    |                   |
+|                            |morning. In the background, a sleek silver commuter train  |                   |
+|                            |travels smoothly and horizontally from the left to the     |                   |
+|                            |right along the elevated tracks. In the sharp foreground, a|                   |
+|                            |high-tech black camera drone descends gracefully in a      |                   |
+|                            |perfectly straight vertical line, starting from the grey   |                   |
+|                            |sky, passing in front of the train, and continuing its     |                   |
+|                            |descent towards the unseen streets below. The camera       |                   |
+|                            |focuses sharply on the descending drone and the moving     |                   |
+|                            |train, while the distant city skyline is softly blurred to |                   |
+|                            |create a realistic depth of field. Natural, diffused       |                   |
+|                            |lighting highlights the metallic sheen of the train and    |                   |
+|                            |the matte finish of the drone. The overall atmosphere is   |                   |
+|                            |calm, industrial, and highly detailed, perfectly capturing |                   |
+|                            |the intersecting dynamics of the two distinct vehicles.    |                   |
++----------------------------+-----------------------------------------------------------+-------------------+
+|parachute                   |A completely static, fixed-camera shot of a serene green   |line_h, line_v     |
+| branch: nadir_tests (V3N)  |meadow under a clear blue sky. In the middle distance, a   |                   |
+|                            |small white airplane flies smoothly and purely             |                   |
+|                            |horizontally from the left side of the frame to the right. |                   |
+|                            |In the sharp foreground, a bright red parachute descends   |                   |
+|                            |perfectly straight down along a vertical line. The camera  |                   |
+|                            |remains entirely stationary, ensuring the background       |                   |
+|                            |landscape does not move or pan at all. The lighting is     |                   |
+|                            |bright and natural, sharply illuminating both moving       |                   |
+|                            |objects. The focus remains strictly on the descending      |                   |
+|                            |parachute and the crossing airplane against the still      |                   |
+|                            |environment.                                               |                   |
++----------------------------+-----------------------------------------------------------+-------------------+
