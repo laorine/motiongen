@@ -298,12 +298,10 @@ if __name__ == "__main__":
     if video_flow is not None:
         video_flows = []
         for video_flo in video_flow:
-            tmp = rearrange(video_flo, "T H W C -> T C H W").to("cuda", dtype)
-            
-            video_flo_normalized = tmp * 2.0 - 1.0
-            
-            video_flows.append(video_flo_normalized)
-            
+            tmp = rearrange(video_flo, "T H W C -> T C H W")
+            video_flo = flow_to_image(tmp).to("cuda", dtype)  # [1 T C H W]
+            del tmp
+            video_flows.append(video_flo / (255.0 / 2) - 1)
         video_flow = torch.stack(video_flows)
         masks = masks.to("cuda", dtype)
 
