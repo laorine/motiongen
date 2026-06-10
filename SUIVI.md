@@ -21,9 +21,9 @@ First meeting with Ms. Messaoud
 - Salim: started reading the Tora paper in order to present it.
 
 - Everyone : detailed reading of the article and preparation of article presentations on questions such as :
-- - Precise problem statement. input? output?
-- - Detailed explanation of proposed method. 
-- - Experiment: what is the dataset, evaluation metrics. Any ideas about what is left to do?
+  - Precise problem statement. input? output?
+  - Detailed explanation of proposed method. 
+  - Experiment: what is the dataset, evaluation metrics. Any ideas about what is left to do?
 
 #### 19/03:
 - Everyone: - Provided our presentation in front of Ms.Messaoud.
@@ -36,15 +36,18 @@ First meeting with Ms. Messaoud
 #### 27/03:
 We realised that the space in the root is 98% used. We moved to another folder called data_slow (the name is really appropriate but at least only 15% is used).
 - Laorine : helped with the initialisation of the repo on the virtual machine
-- Nadir : Was able to download all the requirements but generating a video takes to much RAM tha we do not have.
+
+- Nadir : Was able to download all the requirements but generating a video takes to much RAM that we do not have.
 
 #### 3/04:
--Laorine : Found a diffusers-version of Tora which is supposed to use way less VRAM. Encounterd a problem with ssh connection while downloading the weights. Was not able to reconnect for a few hours. 
+- Laorine : Found a diffusers-version of Tora which is supposed to use way less VRAM. Encounterd a problem with ssh connection while downloading the weights. Was not able to reconnect for a few hours. 
 
 #### 10/04:
 Ms Messaoud tried to get us more RAM but it was not possible with the school. She showed us a new paper (Go with the Flow) which is supposed to be simpler and lighter.
 - Laorine : Installed the local version of the new paper. Unfortunately the virtual machine interupts the creation of the interface.
+
 - Salim and Maximilien : Successfully installed the local version on their PC as it is not supposed to use any GPU. Then, tried to make it work on the machine.
+
 - Nadir and Laorine : Tried to install again the weights for the diffusers-version of the Tora paper.
 
 #### 11/04:
@@ -68,21 +71,20 @@ Ms Messaoud tried to get us more RAM but it was not possible with the school. Sh
 - Laorine : generated different videos with two animals and two trajectory in order to find the failure cases of the model for a multi object animation.
 
 #### 13/05 :
-Nadir: Generated videos with more simple trajectories which intersects. In both case, one of the trajectories is ignored, even so these trajectories are simple (spiral and line).
+- Nadir: Generated videos with more simple trajectories which intersects. In both case, one of the trajectories is ignored, even so these trajectories are simple (spiral and line).
 
-Maximilien : Local creation of the animation model's graphical interface (requiring a screen but not a graphics card). The idea is to run it on the remote machine's GPU using the generated data to launch the video stream. An attempt was made to install the model, but numerous dependency issues arose (py3nvml, psutil, even a font: Zilla Slab...). The Go-With-The-Flow AI was abandoned.
+- Maximilien : Local creation of the animation model's graphical interface (requiring a screen but not a graphics card). The idea is to run it on the remote machine's GPU using the generated data to launch the video stream. An attempt was made to install the model, but numerous dependency issues arose (py3nvml, psutil, even a font: Zilla Slab...). The Go-With-The-Flow AI was abandoned.
 
-Everyone : braistorming on the possible upgrades of the model. We cannot change anything that would need to train again because we do not have the capacity to do so (not enough GPU). The main problem with this model is when there are two trajectories. It can sometime work if the 2 trajectories do not cross. But otherwise the main problem is that the model has some difficulties attributing a trajectory to each objects (cf exemples in generated videos). ere are different possibilities : 
- - smoothing the trajectory in order to hope for a better flow.
- - change the speed of the objects to avoid collisions
- - apply repulsive forces to avoid collisions
- - we are trying some prompt engineering but for now it does not work
- - we are also trying to change the noise at the beginning to see its effects. 
+- Everyone : braistorming on the possible upgrades of the model. We cannot change anything that would need to train again because we do not have the capacity to do so (not enough GPU). The main problem with this model is when there are two trajectories. It can sometime work if the 2 trajectories do not cross. But otherwise the main problem is that the model has some difficulties attributing a trajectory to each objects (cf exemples in generated videos). ere are different possibilities : 
+  - smoothing the trajectory in order to hope for a better flow.
+  - change the speed of the objects to avoid collisions
+  - apply repulsive forces to avoid collisions
+  - we are trying some prompt engineering but for now it does not work
+  - we are also trying to change the noise at the beginning to see its effects. 
 
-To do for next week : everyone trying something in the list.
 
 #### 20/05 :
-Laorine : Tried to describe the trajectory in the prompt in order to help the model assign to each object its own trajectory. It does not work. This shows that prompt engineering will probably not help us to upgrade the model.
+- Laorine : Tried to describe the trajectory in the prompt in order to help the model assign to each object its own trajectory. It does not work. This shows that prompt engineering will probably not help us to upgrade the model.
 Did an easy set up of our git in the VM so that everyone can create his branch without impacting the original model.
 
 #### 21/05 :
@@ -99,6 +101,7 @@ Did an easy set up of our git in the VM so that everyone can create his branch w
 
 #### 25/05 :
 - Nadir : Generation of a video using an already used prompt to check if the model is still working fine. Some previous generation were a little strange with a style too simple, almost bugged. I also started to adapt the model to what Ms Messaoud asked us, and finished to adapt inference.py, traj_utils.py and transformer_3d.py.
+
 - Laorine : Worked over the week-end on trying to understand better why the new method does not work. Asked the supervisor for help.
 
 #### 26/05 :
