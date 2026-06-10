@@ -106,3 +106,12 @@ Did an easy set up of our git in the VM so that everyone can create his branch w
 
 #### 04/06 :
 - Laorine : The supervisor answerd my questions. I worked with her all day via a chat in order to debug the new method. The more we dig into it the more we realize that the masks that we implemented seem to destabilizes too much the model. We are thinking about making the final presentation about prooving why it does not work without retraining.
+
+#### 09/06 :
+- Nadir : Tried to implement the trajectory by converting the optical flow into RGB before transforming it into tensor. Didn't work at all, it crashed at each step and wasn't adapted to the model. Every modification has been reverted to a previous state of the git branch.
+
+#### 10/06 :
+Nadir: Since Ms. Messaoud suggested that the issue of the ignored trajectory could be linked to a significant difference between the spatial areas covered by the two trajectories, I tried to generate 3 videos using two straight lines of the same length: one horizontal and one vertical. Each video used Ms. Messaoud's formula for the MGF.
+    - autumn.mp4: One trajectory was meant to be assigned to a bird and the other to a leaf. However, only the leaf's trajectory was correctly assigned; the bird was also falling rather than flying, and the second trajectory appeared to be assigned to the background.
+    - city.mp4: The drone and train movements were correctly generated without any issues. However, the train could arguably be perceived as a form of background, which might explain why it worked in this case but not in the others.
+    - parachute.mp4: Similar to autumn.mp4, even though I specified a still background in the prompt.
