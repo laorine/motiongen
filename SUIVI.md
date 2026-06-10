@@ -112,6 +112,9 @@ Did an easy set up of our git in the VM so that everyone can create his branch w
 
 #### 10/06 :
 Nadir: Since Ms. Messaoud suggested that the issue of the ignored trajectory could be linked to a significant difference between the spatial areas covered by the two trajectories, I tried to generate 3 videos using two straight lines of the same length: one horizontal and one vertical. Each video used Ms. Messaoud's formula for the MGF.
+
     - autumn.mp4: One trajectory was meant to be assigned to a bird and the other to a leaf. However, only the leaf's trajectory was correctly assigned; the bird was also falling rather than flying, and the second trajectory appeared to be assigned to the background.
+
     - city.mp4: The drone and train movements were correctly generated without any issues. However, the train could arguably be perceived as a form of background, which might explain why it worked in this case but not in the others.
+    
     - parachute.mp4: Similar to autumn.mp4, even though I specified a still background in the prompt.
