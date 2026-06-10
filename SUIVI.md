@@ -64,15 +64,13 @@ Ms Messaoud tried to get us more RAM but it was not possible with the school. Sh
 
 - Maximilien : I tried to get the "Go-with-the-flow" AI working. It failed because the remote machine tries to open a window even though it doesn't have a screen. I tried using VcXsrv (Xlunch) and VS Code Remote SSH to send the display data to my PC, but I got a display error (the data sending is probably blocked by X11Forwarding being set to no on the remote machine).
 
-
-To do for 13/05 :
-- Maximilien : Creation of the Animation Template GUI (which requires a screen but not a GPU) locally. Then, an attempt to run the remote machine's GPU using the generated data to launch the video diffusion.
-
 #### 06/05:
 - Laorine : generated different videos with two animals and two trajectory in order to find the failure cases of the model for a multi object animation.
 
 #### 13/05 :
 Nadir: Generated videos with more simple trajectories which intersects. In both case, one of the trajectories is ignored, even so these trajectories are simple (spiral and line).
+
+Maximilien : Local creation of the animation model's graphical interface (requiring a screen but not a graphics card). The idea is to run it on the remote machine's GPU using the generated data to launch the video stream. An attempt was made to install the model, but numerous dependency issues arose (py3nvml, psutil, even a font: Zilla Slab...). The Go-With-The-Flow AI was abandoned.
 
 Everyone : braistorming on the possible upgrades of the model. We cannot change anything that would need to train again because we do not have the capacity to do so (not enough GPU). The main problem with this model is when there are two trajectories. It can sometime work if the 2 trajectories do not cross. But otherwise the main problem is that the model has some difficulties attributing a trajectory to each objects (cf exemples in generated videos). ere are different possibilities : 
  - smoothing the trajectory in order to hope for a better flow.
