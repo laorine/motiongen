@@ -121,3 +121,11 @@ Did an easy set up of our git in the VM so that everyone can create his branch w
   - city.mp4: The drone and train movements were correctly generated without any issues. However, the train could arguably be perceived as a form of background, which might explain why it worked in this case but not in the others.
     
   - parachute.mp4: Similar to autumn.mp4, even though I specified a still background in the prompt.
+
+- Laorine : Tried again to add a background mask with a smaller noise. Did not work
+
+#### 12/06 :
+- Laorine : Did a first version of the poster and sent it to Ms Messaoud.
+
+#### 15/06 :
+- Laorine : Ms Messaoud helped me rephrase some text on the poster. She then validated it and I was able to hand in the poster.
