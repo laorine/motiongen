@@ -306,8 +306,16 @@ def zero_module(module):
 
 
 class MGF(nn.Module):
-    def __init__(self, flow_in_channel=128, out_channels=1152):
+    def __init__(
+        self,
+        flow_in_channel=128,
+        out_channels=1152,
+        routing_mode="symmetric",
+        mask_norm="clamp",
+    ):
         super().__init__()
+        self.routing_mode = routing_mode
+        self.mask_norm = mask_norm
         self.out_channels = out_channels
         self.flow_gamma_spatial = nn.Conv2d(flow_in_channel, self.out_channels // 4, 3, padding=1)
         self.flow_gamma_temporal = zero_module(
@@ -345,48 +353,68 @@ class MGF(nn.Module):
             gamma_flow = rearrange(gamma_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
             beta_flow = rearrange(beta_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
             h = h + self.flow_cond_norm(h) * gamma_flow + beta_flow"""
-            delta_gamma_total = torch.zeros_like(h)
-            delta_beta_total = torch.zeros_like(h)
-            
             B, N, C_m, T_m, H_m, W_m = masks.shape
             H_h, W_h = h.shape[-2:]
-            
+
             if T_m != T or H_m != H_h or W_m != W_h:
                 import torch.nn.functional as F
                 masks_flat = rearrange(masks, "b n c t h w -> (b n) c t h w")
                 masks_flat = F.interpolate(masks_flat, size=(T, H_h, W_h), mode="trilinear", align_corners=False)
                 masks = rearrange(masks_flat, "(b n) c t h w -> b n c t h w", b=B, n=N)
-            
+
             masks_bt = rearrange(masks, "b n c t h w -> n (b t) c h w")
-            
+
+            if self.routing_mode == "symmetric" and self.mask_norm != "none":
+                mask_sum = masks_bt.sum(dim=0, keepdim=True)
+                if self.mask_norm == "clamp":
+                    denom = mask_sum.clamp(min=1.0)
+                elif self.mask_norm == "partition":
+                    denom = mask_sum + 1e-6
+                else:
+                    raise ValueError(f"unknown mask_norm: {self.mask_norm}")
+                routing = masks_bt / denom
+            else:
+                routing = masks_bt
+
             gamma_total = None
             beta_total = None
-            
+
             for n in range(len(flows)):
                 flow = flows[n]
-                
+
                 gamma_flow = self.flow_gamma_spatial(flow)
                 beta_flow = self.flow_beta_spatial(flow)
-                
+
                 _, _, hh, wh = beta_flow.shape
-                
+
                 gamma_flow = rearrange(gamma_flow, "(b f) c h w -> (b h w) c f", f=T)
                 beta_flow = rearrange(beta_flow, "(b f) c h w -> (b h w) c f", f=T)
-                
+
                 gamma_flow = self.flow_gamma_temporal(gamma_flow)
                 beta_flow = self.flow_beta_temporal(beta_flow)
-                
+
                 gamma_flow = rearrange(gamma_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
                 beta_flow = rearrange(beta_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
-                
+
                 mask_n = masks_bt[n]
-                
-                if gamma_total is None:
-                    gamma_total = gamma_flow
-                    beta_total = beta_flow
+                route_n = routing[n]
+
+                if self.routing_mode == "symmetric":
+                    if gamma_total is None:
+                        gamma_total = route_n * gamma_flow
+                        beta_total = route_n * beta_flow
+                    else:
+                        gamma_total = gamma_total + route_n * gamma_flow
+                        beta_total = beta_total + route_n * beta_flow
+                elif self.routing_mode == "asymmetric":
+                    if gamma_total is None:
+                        gamma_total = gamma_flow
+                        beta_total = beta_flow
+                    else:
+                        gamma_total = gamma_total * (1 - mask_n) + gamma_flow * mask_n
+                        beta_total = beta_total * (1 - mask_n) + beta_flow * mask_n
                 else:
-                    gamma_total = gamma_total * (1 - mask_n) + gamma_flow * mask_n
-                    beta_total = beta_total * (1 - mask_n) + beta_flow * mask_n
-                
+                    raise ValueError(f"unknown routing_mode: {self.routing_mode}")
+
             h = h + self.flow_cond_norm(h) * gamma_total + beta_total
         return h
