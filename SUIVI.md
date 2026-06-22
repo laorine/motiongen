@@ -21,9 +21,9 @@ First meeting with Ms. Messaoud
 - Salim: started reading the Tora paper in order to present it.
 
 - Everyone : detailed reading of the article and preparation of article presentations on questions such as :
-- - Precise problem statement. input? output?
-- - Detailed explanation of proposed method. 
-- - Experiment: what is the dataset, evaluation metrics. Any ideas about what is left to do?
+  - Precise problem statement. input? output?
+  - Detailed explanation of proposed method. 
+  - Experiment: what is the dataset, evaluation metrics. Any ideas about what is left to do?
 
 #### 19/03:
 - Everyone: - Provided our presentation in front of Ms.Messaoud.
@@ -36,15 +36,18 @@ First meeting with Ms. Messaoud
 #### 27/03:
 We realised that the space in the root is 98% used. We moved to another folder called data_slow (the name is really appropriate but at least only 15% is used).
 - Laorine : helped with the initialisation of the repo on the virtual machine
-- Nadir : Was able to download all the requirements but generating a video takes to much RAM tha we do not have.
+
+- Nadir : Was able to download all the requirements but generating a video takes to much RAM that we do not have.
 
 #### 3/04:
--Laorine : Found a diffusers-version of Tora which is supposed to use way less VRAM. Encounterd a problem with ssh connection while downloading the weights. Was not able to reconnect for a few hours. 
+- Laorine : Found a diffusers-version of Tora which is supposed to use way less VRAM. Encounterd a problem with ssh connection while downloading the weights. Was not able to reconnect for a few hours. 
 
 #### 10/04:
 Ms Messaoud tried to get us more RAM but it was not possible with the school. She showed us a new paper (Go with the Flow) which is supposed to be simpler and lighter.
 - Laorine : Installed the local version of the new paper. Unfortunately the virtual machine interupts the creation of the interface.
+
 - Salim and Maximilien : Successfully installed the local version on their PC as it is not supposed to use any GPU. Then, tried to make it work on the machine.
+
 - Nadir and Laorine : Tried to install again the weights for the diffusers-version of the Tora paper.
 
 #### 11/04:
@@ -64,27 +67,24 @@ Ms Messaoud tried to get us more RAM but it was not possible with the school. Sh
 
 - Maximilien : I tried to get the "Go-with-the-flow" AI working. It failed because the remote machine tries to open a window even though it doesn't have a screen. I tried using VcXsrv (Xlunch) and VS Code Remote SSH to send the display data to my PC, but I got a display error (the data sending is probably blocked by X11Forwarding being set to no on the remote machine).
 
-
-To do for 13/05 :
-- Maximilien : Creation of the Animation Template GUI (which requires a screen but not a GPU) locally. Then, an attempt to run the remote machine's GPU using the generated data to launch the video diffusion.
-
 #### 06/05:
 - Laorine : generated different videos with two animals and two trajectory in order to find the failure cases of the model for a multi object animation.
 
 #### 13/05 :
-Nadir: Generated videos with more simple trajectories which intersects. In both case, one of the trajectories is ignored, even so these trajectories are simple (spiral and line).
+- Nadir: Generated videos with more simple trajectories which intersects. In both case, one of the trajectories is ignored, even so these trajectories are simple (spiral and line).
 
-Everyone : braistorming on the possible upgrades of the model. We cannot change anything that would need to train again because we do not have the capacity to do so (not enough GPU). The main problem with this model is when there are two trajectories. It can sometime work if the 2 trajectories do not cross. But otherwise the main problem is that the model has some difficulties attributing a trajectory to each objects (cf exemples in generated videos). ere are different possibilities : 
- - smoothing the trajectory in order to hope for a better flow.
- - change the speed of the objects to avoid collisions
- - apply repulsive forces to avoid collisions
- - we are trying some prompt engineering but for now it does not work
- - we are also trying to change the noise at the beginning to see its effects. 
+- Maximilien : Local creation of the animation model's graphical interface (requiring a screen but not a graphics card). The idea is to run it on the remote machine's GPU using the generated data to launch the video stream. An attempt was made to install the model, but numerous dependency issues arose (py3nvml, psutil, even a font: Zilla Slab...). The Go-With-The-Flow AI was abandoned.
 
-To do for next week : everyone trying something in the list.
+- Everyone : braistorming on the possible upgrades of the model. We cannot change anything that would need to train again because we do not have the capacity to do so (not enough GPU). The main problem with this model is when there are two trajectories. It can sometime work if the 2 trajectories do not cross. But otherwise the main problem is that the model has some difficulties attributing a trajectory to each objects (cf exemples in generated videos). ere are different possibilities : 
+  - smoothing the trajectory in order to hope for a better flow.
+  - change the speed of the objects to avoid collisions
+  - apply repulsive forces to avoid collisions
+  - we are trying some prompt engineering but for now it does not work
+  - we are also trying to change the noise at the beginning to see its effects. 
+
 
 #### 20/05 :
-Laorine : Tried to describe the trajectory in the prompt in order to help the model assign to each object its own trajectory. It does not work. This shows that prompt engineering will probably not help us to upgrade the model.
+- Laorine : Tried to describe the trajectory in the prompt in order to help the model assign to each object its own trajectory. It does not work. This shows that prompt engineering will probably not help us to upgrade the model.
 Did an easy set up of our git in the VM so that everyone can create his branch without impacting the original model.
 
 #### 21/05 :
@@ -99,3 +99,34 @@ Did an easy set up of our git in the VM so that everyone can create his branch w
 
 - Laorine : Did a first try in modifying all the inference code in order to implement Ms.Messaoud solution. The first video generated was not good but I need to generate more videos in order to understand what is wrong.
 
+#### 25/05 :
+- Nadir : Generation of a video using an already used prompt to check if the model is still working fine. Some previous generation were a little strange with a style too simple, almost bugged. I also started to adapt the model to what Ms Messaoud asked us, and finished to adapt inference.py, traj_utils.py and transformer_3d.py.
+
+- Laorine : Worked over the week-end on trying to understand better why the new method does not work. Asked the supervisor for help.
+
+#### 26/05 :
+- Nadir : Finished the implementation of Ms Messaoud's proposition. Two videos have been generated using this new model without any problem during the process, but both of them aren't that great. The first video only shows one object, while the second messes up with the two objects. (plane_and_balloonV2N.mp4, twoSquirrelsV2N.mp4)
+
+#### 04/06 :
+- Laorine : The supervisor answerd my questions. I worked with her all day via a chat in order to debug the new method. The more we dig into it the more we realize that the masks that we implemented seem to destabilizes too much the model. We are thinking about making the final presentation about prooving why it does not work without retraining.
+
+#### 09/06 :
+- Nadir : Tried to implement the trajectory by converting the optical flow into RGB before transforming it into tensor. Didn't work at all, it crashed at each step and wasn't adapted to the model. Every modification has been reverted to a previous state of the git branch.
+
+#### 10/06 :
+- Nadir: Since Ms. Messaoud suggested that the issue of the ignored trajectory could be linked to a significant difference between the spatial areas covered by the two trajectories, I tried to generate 3 videos using two straight lines of the same length: one horizontal and one vertical. Each video used Ms. Messaoud's formula for the MGF.
+
+  - autumn.mp4: One trajectory was meant to be assigned to a bird and the other to a leaf. However, only the leaf's trajectory was correctly assigned; the bird was also falling rather than flying, and the second trajectory appeared to be assigned to the background.
+
+  - city.mp4: The drone and train movements were correctly generated without any issues. However, the train could arguably be perceived as a form of background, which might explain why it worked in this case but not in the others.
+    
+  - parachute.mp4: Similar to autumn.mp4, even though I specified a still background in the prompt.
+
+- Laorine : Tried again to add a background mask with a smaller noise. Did not work
+
+#### 12/06 :
+- Laorine : Did a first version of the poster and sent it to Ms Messaoud.
+- Nadir : Created the basic structure of the poster and converted every figure to vectorized format.
+
+#### 15/06 :
+- Laorine : Ms Messaoud helped me rephrase some text on the poster. She then validated it and I was able to hand in the poster.
