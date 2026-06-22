@@ -504,7 +504,8 @@ class ToraTransformer3DModel(ModelMixin, ConfigMixin, PeftAdapterMixin):
                 pt = self.config.patch_size_t if self.config.patch_size_t is not None else 1    
                 for i in range(N):
                     video_mask_i = video_mask[:, i]
-                    video_mask_i = video_mask_i[:, ::pt]
+                    if pt > 1:
+                        video_mask_i = video_mask_i[:, ::pt]
                     video_mask_i = rearrange(video_mask_i, "b t c h w -> (b t) c h w")
                     video_masks.append(video_mask_i)
             else :

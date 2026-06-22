@@ -359,75 +359,51 @@ class MGF(nn.Module):
                 beta_flow = rearrange(beta_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
 
                 mask_resized = F.interpolate(mask, size=(hh, wh), mode="area") # dynamically resize the mask to match the current feature resoltution
+                #mask_dilated = F.max_pool2d(mask_resized, kernel_size=9, stride=1, padding=4)  # dilate the mask to cover neighboring areas
 
                 gammas.append(gamma_flow)
                 betas.append(beta_flow)
                 resized_masks.append(mask_resized)
+            
+            if len(resized_masks) > 1:
+                masks_stacked   = torch.stack(resized_masks, dim=0)          # [N, BT, 1, hh, wh]
+                total_coverage  = masks_stacked.sum(dim=0, keepdim=True)     # [1, BT, 1, hh, wh]
+                norm_factor     = total_coverage.clamp(min=1.0)              # = max(Σ, 1.0)
+                resized_masks   = [m / norm_factor for m in resized_masks]  # normalize masks so that their sum at each spatial location is at most 1.0
 
-            global PRINT_DEBUG
-            if len(gammas) >= 2 and PRINT_DEBUG:
-                print(f"\nNombre de flux (gammas) reçus par le module : {len(gammas)}")
+            for gamma, beta, m in zip(gammas, betas, resized_masks):
+                h = h + self.flow_cond_norm(h) * (m * gamma) + (m * beta)
 
-                mask1 = resized_masks[0]
-                mask2 = resized_masks[1]
-                f1 = gammas[0]
-                f2 = gammas[1]
-
-                routed1 = mask1 * f1
-                routed2 = mask2 * f2
-
-                f_routed_total = routed1 + routed2
-
-                print(f"f1 shape: {f1.shape}, f2 shape: {f2.shape}")
-                print(f"mask1 shape: {mask1.shape}, mask2 shape: {mask2.shape}")
-
-                print(f"mask1.sum(): {mask1.sum().item():.2f}")
-                print(f"mask2.sum(): {mask2.sum().item():.2f}")
-                print(f"(mask1 * f1).abs().mean(): {(routed1).abs().mean().item():.6f}")
-                print(f"(mask2 * f2).abs().mean(): {(routed2).abs().mean().item():.6f}")
-                
-                print(f"routed1 shape: {routed1.shape}, routed2 shape: {routed2.shape}")
-
-                pf_1 = routed1.abs().mean(dim=(1, 2, 3)).detach().cpu().numpy()
-                pf_2 = routed2.abs().mean(dim=(1, 2, 3)).detach().cpu().numpy()
-                pf_1_str = "[" + ", ".join([f"{v:.4f}" for v in pf_1]) + "]"
-                pf_2_str = "[" + ", ".join([f"{v:.4f}" for v in pf_2]) + "]"
-                print(f"per-frame routed1:\n {pf_1_str}")
-                print(f"per-frame routed2:\n {pf_2_str}")
-                
-                print(f"f1-f2 diff: {(f1 - f2).abs().mean().item():.6f}")
-                print(f"routed diff: {(routed1 - routed2).abs().mean().item():.6f}")
-
-                # On utilise f1 comme proxy pour f_original
-                print(f"original norm (proxy f1): {f1.abs().mean().item():.6f}")
-                print(f"routed norm: {f_routed_total.abs().mean().item():.6f}")
-                print(f"difference: {(f1 - f_routed_total).abs().mean().item():.6f}")
-                      
-                PRINT_DEBUG = False         
-   
-            global SAVED_MASK
-            #sauvegarde mask
-            if len(gammas) >= 2 and SAVED_MASK:
-                from torchvision.utils import save_image
-                
-                # resized_masks[0] a la forme [Batch, T, H, W]. On prend le premier batch et la première frame [0, 0]
-                m1 = resized_masks[0][0, 0].float().unsqueeze(0) # -> [1, H, W]
-                m2 = resized_masks[1][0, 0].float().unsqueeze(0)
-                
-                # Sauvegarde en image PNG 
-                save_image(m1, "mask_1_latent.png", normalize=True)
-                save_image(m2, "mask_2_latent.png", normalize=True)
-                
-                print("\n[!] Masques latents sauvegardés (mask_1_latent.png, and mask_2_latent.png)")
-                SAVED_MASK = False
+            global _debug_call_count
+            if _debug_call_count == 0 and len(gammas) >= 2:
+                _debug_call_count += 1
+                with torch.no_grad():
+                    print(f"\n[MGF debug] N trajectories = {len(gammas)}")
+                    for i, (m, g) in enumerate(zip(resized_masks, gammas)):
+                        print(f"  obj {i}: mask_sum={m.sum().item():.2f}, "
+                            f"gamma_abs_mean={g.abs().mean().item():.6f}, "
+                            f"routed_abs_mean={(m*g).abs().mean().item():.6f}")
+                    total = torch.stack(resized_masks, dim=0).sum(dim=0)
+                    print(f"  max combined mask value (should be ≤ 1): {total.max().item():.4f}")
+    
+                # Save latent-space masks for visual inspection
+                try:
+                    from torchvision.utils import save_image
+                    for i, m in enumerate(resized_masks):
+                        img = m[0, 0].float().unsqueeze(0)   # [1, hh, wh]
+                        save_image(img, f"mask_{i+1}_latent.png", normalize=True)
+                    print("[MGF debug] Latent masks saved: mask_1_latent.png, mask_2_latent.png, …")
+                except Exception as e:
+                    print(f"[MGF debug] Could not save latent mask images: {e}")
+               
         
             
-            delta_gamma_total = torch.zeros_like(gammas[0])
-            delta_beta_total = torch.zeros_like(betas[0])
+            #delta_gamma_total = torch.zeros_like(gammas[0])
+            #delta_beta_total = torch.zeros_like(betas[0])
            
-            for gamma, beta, m in zip(gammas, betas, resized_masks):
-                delta_gamma_total += m * gamma
-                delta_beta_total += m * beta
+            #for gamma, beta, m in zip(gammas, betas, resized_masks):
+             #   delta_gamma_total += m * gamma
+              #  delta_beta_total += m * beta
             
-            h = h + self.flow_cond_norm(h) * delta_gamma_total + delta_beta_total
+            #h = h + self.flow_cond_norm(h) * delta_gamma_total + delta_beta_total
         return h

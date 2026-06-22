@@ -280,16 +280,25 @@ def get_flow(points, optical_flow, video_len):
 
 
 def process_traj(points_files, num_frames, video_size, device="cpu"):
+    h, w = video_size
+ 
+    # Adaptive radius: ~8 % of the shorter dimension, bounded to [20, 80] px
+    mask_radius = int(min(h, w) * 0.08)
+    mask_radius = max(20, min(mask_radius, 80))
+    print(f"Using mask radius: {mask_radius}px for video size {video_size}")
+    # Single, moderate Gaussian sigma (one-third of radius keeps the blob tight)
+    blur_sigma  = max(mask_radius // 3, 5)
+
     optical_flows = []
     masks = []
     processed_points = []
 
-    for points_file in points_files:
-        optical_flow = np.zeros((num_frames, video_size[0], video_size[1], 2), dtype=np.float32)
-        mask = np.zeros((num_frames, video_size[0], video_size[1]), dtype=np.float32)
+    for id, points_file in enumerate(points_files):
+        optical_flow = np.zeros((num_frames, h, w, 2), dtype=np.float32)
+        mask = np.zeros((num_frames, h, w), dtype=np.float32)
         points = read_points(points_file, video_len=num_frames)
         xy_range = 256
-        h, w = video_size
+
         points = process_points(points, num_frames)
         points = [[int(w * x / xy_range), int(h * y / xy_range)] for x, y in points]
         optical_flow = get_flow(points, optical_flow, video_len=num_frames)
@@ -301,11 +310,12 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
             p=points[t] if t < len(points) else points[-1]
             #64
         
-            cv2.circle(mask[t], (p[0], p[1]), radius=60, color=(1.0,), thickness=-1)
+            cv2.circle(mask[t], (p[0], p[1]), radius=mask_radius, color=(1.0,), thickness=-1)
+            
         
         #apply gaussian blur to smoothen the mask
         for t in range(num_frames):
-            mask[t] = cv2.GaussianBlur(mask[t], (0, 0), sigmaX=10, sigmaY=10)
+            mask[t] = cv2.GaussianBlur(mask[t], (0, 0), sigmaX=blur_sigma, sigmaY=blur_sigma)
             max_val = mask[t].max()
             if max_val > 1e-8:
                 mask[t] = mask[t] / max_val
@@ -319,17 +329,49 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
         for i in range(1, num_frames):
             optical_flow[i] = cv2.filter2D(optical_flow[i], -1, blur_kernel)
         
+        print(f"[obj {id+1}] radius={mask_radius}px  ")
         print("mask max:", mask.max())
         print("mask sum per frame:", mask.sum(axis=(1,2)).min(), mask.sum(axis=(1,2)).max())
         print("flow norm:", np.linalg.norm(optical_flow, axis=-1).mean())
 
         
-        mask = np.expand_dims(mask, axis=-1)  # add channel dimension back to mask (T,H,W,1)
+        #mask = np.expand_dims(mask, axis=-1)  # add channel dimension back to mask (T,H,W,1)
         optical_flows.append(torch.tensor(optical_flow).to(device))
-        masks.append(torch.tensor(mask).to(device))
+        masks.append(mask)
+    
+    all_masks = torch.stack(masks, axis=0)
+    if len(masks) > 1:
+        # Total coverage at each pixel: [1, T, H, W]
+        total_coverage = all_masks.sum(axis=0, keepdims=True)
 
+        # Where total > 1 (overlap), scale every mask down proportionally so
+        # their sum is capped at 1.0.  Where total ≤ 1 (single or background),
+        # division by 1.0 leaves the masks unchanged.
+        norm_factor = np.maximum(total_coverage, 1.0)      # = max(Σ, 1.0)
+        all_masks   = all_masks / norm_factor
 
-    return torch.stack(optical_flows), torch.stack(masks), processed_points
+        # Sanity-check: maximum combined value should be ≤ 1.0
+        combined_max = all_masks.sum(axis=0).max()
+        print(f"[process_traj] post-normalisation combined mask max = {combined_max:.4f} "
+              f"(should be ≤ 1.0)")
+
+    #convert to tensor
+    masks_tensors = []
+    for i in range(len(masks)):
+        mask_norm = all_masks[i]                            # [T, H, W]
+        mask_ch   = np.expand_dims(mask_norm, axis=-1)     # [T, H, W, 1]
+
+        # Save first-frame visualisation for debugging
+        obj_id   = i + 1
+        mask_vis = (mask_ch[0, ..., 0] * 255).astype(np.uint8)
+        cv2.imwrite(f"mask_{obj_id}_before.png", mask_vis)
+        print(f"[obj {obj_id}] mask saved (mask_{obj_id}_before.png)  "
+              f"non-zero pixels: {(mask_ch[0, ..., 0] > 0.05).sum()}")
+
+        masks_tensors.append(torch.tensor(mask_ch).to(device))
+
+    return torch.stack(optical_flows), torch.stack(masks_tensors), processed_points
+
 
 
 if __name__ == "__main__":
