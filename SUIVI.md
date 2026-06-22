@@ -126,6 +126,7 @@ Did an easy set up of our git in the VM so that everyone can create his branch w
 
 #### 12/06 :
 - Laorine : Did a first version of the poster and sent it to Ms Messaoud.
+- Nadir : Created the basic structure of the poster and converted every figure to vectorized format.
 
 #### 15/06 :
 - Laorine : Ms Messaoud helped me rephrase some text on the poster. She then validated it and I was able to hand in the poster.
