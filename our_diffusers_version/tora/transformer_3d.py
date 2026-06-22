@@ -121,14 +121,16 @@ class CogVideoXBlock(nn.Module):
             bias=ff_bias,
         )
 
+    # MODIFIED: added masks parameter and support for tuple video_flow_feature
     def forward(
         self,
         hidden_states: torch.Tensor,
         encoder_hidden_states: torch.Tensor,
         temb: torch.Tensor,
         image_rotary_emb: Optional[Tuple[torch.Tensor, torch.Tensor]] = None,
-        video_flow_feature: Optional[torch.Tensor] = None,
+        video_flow_feature=None,        # can be tensor, tuple (feat1, feat2), or None
         fuser=None,
+        masks=None,                     # tuple (M1, M2) or None
     ) -> torch.Tensor:
         text_seq_length = encoder_hidden_states.size(1)
 
@@ -138,11 +140,22 @@ class CogVideoXBlock(nn.Module):
         )
 
         if video_flow_feature is not None:
-            H, W = video_flow_feature.shape[-2:]
-            T = norm_hidden_states.shape[1] // H // W
-            h = rearrange(norm_hidden_states, "B (T H W) C -> (B T) C H W", H=H, W=W)
-            h = fuser(h, video_flow_feature, T=T)
-            norm_hidden_states = rearrange(h, "(B T) C H W ->  B (T H W) C", T=T)
+            # NEW: multi-object path if video_flow_feature is a tuple
+            if isinstance(video_flow_feature, tuple):
+                feat1, feat2 = video_flow_feature
+                H, W = feat1.shape[-2:]
+                T = norm_hidden_states.shape[1] // H // W
+                M1, M2 = masks
+                h = rearrange(norm_hidden_states, "B (T H W) C -> (B T) C H W", H=H, W=W)
+                h = fuser(h, feat1, T, flow_feat2=feat2, M1=M1, M2=M2)
+                norm_hidden_states = rearrange(h, "(B T) C H W ->  B (T H W) C", T=T)
+            else:
+                # Original single-object path (unchanged)
+                H, W = video_flow_feature.shape[-2:]
+                T = norm_hidden_states.shape[1] // H // W
+                h = rearrange(norm_hidden_states, "B (T H W) C -> (B T) C H W", H=H, W=W)
+                h = fuser(h, video_flow_feature, T=T)
+                norm_hidden_states = rearrange(h, "(B T) C H W ->  B (T H W) C", T=T)
 
         # attention
         attn_hidden_states, attn_encoder_hidden_states = self.attn1(
@@ -457,12 +470,14 @@ class ToraTransformer3DModel(ModelMixin, ConfigMixin, PeftAdapterMixin):
         if self.original_attn_processors is not None:
             self.set_attn_processor(self.original_attn_processors)
 
+    # MODIFIED: forward now accepts video_flow as list/tuple and masks
     def forward(
         self,
         hidden_states: torch.Tensor,
         encoder_hidden_states: torch.Tensor,
         timestep: Union[int, float, torch.LongTensor],
-        video_flow: Optional[torch.Tensor] = None,
+        video_flow: Optional[Union[torch.Tensor, list, tuple]] = None,  # can be a list of tensors
+        masks: Optional[tuple] = None,  # (M1, M2) each (B, T, 1, H_latent, W_latent)
         timestep_cond: Optional[torch.Tensor] = None,
         ofs: Optional[Union[int, float, torch.LongTensor]] = None,
         image_rotary_emb: Optional[Tuple[torch.Tensor, torch.Tensor]] = None,
@@ -475,12 +490,30 @@ class ToraTransformer3DModel(ModelMixin, ConfigMixin, PeftAdapterMixin):
         else:
             lora_scale = 1.0
 
+        # NEW: Handle multiple video flows (list of tensors)
         if video_flow is not None:
-            video_flow = rearrange(video_flow, "b t d h w -> b d t h w")
-            video_flow_features = self.traj_extractor(video_flow)
-
+            if isinstance(video_flow, (list, tuple)):
+                video_flow_features = []
+                for flow in video_flow:
+                    flow = rearrange(flow, "b t d h w -> b d t h w")
+                    feat = self.traj_extractor(flow)   # list of features per layer
+                    video_flow_features.append(feat)
+                # video_flow_features[obj_idx][layer_idx] -> (B*T, 128, H_feat, W_feat)
+            else:
+                # Original single tensor path
+                video_flow = rearrange(video_flow, "b t d h w -> b d t h w")
+                video_flow_features = self.traj_extractor(video_flow)
         else:
             video_flow_features = None
+
+        # NEW: Prepare masks for blocks (reshape to (B*T, 1, H, W))
+        masks_for_blocks = None
+        if masks is not None:
+            M1, M2 = masks
+            B, T, _, Hm, Wm = M1.shape
+            M1_flat = M1.view(B * T, 1, Hm, Wm)
+            M2_flat = M2.view(B * T, 1, Hm, Wm)
+            masks_for_blocks = (M1_flat, M2_flat)
 
         if USE_PEFT_BACKEND:
             # weight the lora layers by setting `lora_scale` for each PEFT layer
@@ -519,24 +552,24 @@ class ToraTransformer3DModel(ModelMixin, ConfigMixin, PeftAdapterMixin):
 
         # 3. Transformer blocks
         for i, block in enumerate(self.transformer_blocks):
+            # NEW: Prepare features for this layer (multi-object or single)
+            if video_flow_features is not None:
+                if isinstance(video_flow_features, list) and isinstance(video_flow_features[0], list):
+                    # Multi-object: build tuple (feat1_i, feat2_i)
+                    feat1 = video_flow_features[0][i]
+                    feat2 = video_flow_features[1][i] if len(video_flow_features) > 1 else None
+                    layer_flow = (feat1, feat2) if feat2 is not None else feat1
+                else:
+                    layer_flow = video_flow_features[i]
+            else:
+                layer_flow = None
+
             if torch.is_grad_enabled() and self.gradient_checkpointing:
-
-                def create_custom_forward(module):
-                    def custom_forward(*inputs):
-                        return module(*inputs)
-
-                    return custom_forward
-
-                ckpt_kwargs: Dict[str, Any] = {"use_reentrant": False} if is_torch_version(">=", "1.11.0") else {}
-                hidden_states, encoder_hidden_states = torch.utils.checkpoint.checkpoint(
-                    create_custom_forward(block),
-                    hidden_states,
-                    encoder_hidden_states,
-                    emb,
-                    image_rotary_emb,
-                    video_flow_features[i],
-                    self.fuser[i],
-                    **ckpt_kwargs,
+                # WARNING: gradient checkpointing not yet adapted for new arguments.
+                # For now, raise an error to prevent misuse.
+                raise NotImplementedError(
+                    "Gradient checkpointing is not yet supported with multi-object routing. "
+                    "Disable it for testing."
                 )
             else:
                 hidden_states, encoder_hidden_states = block(
@@ -544,8 +577,9 @@ class ToraTransformer3DModel(ModelMixin, ConfigMixin, PeftAdapterMixin):
                     encoder_hidden_states=encoder_hidden_states,
                     temb=emb,
                     image_rotary_emb=image_rotary_emb,
-                    video_flow_feature=video_flow_features[i] if video_flow_features is not None else None,
+                    video_flow_feature=layer_flow,
                     fuser=self.fuser[i],
+                    masks=masks_for_blocks if masks_for_blocks is not None and isinstance(layer_flow, tuple) else None,
                 )
 
         if not self.config.use_rotary_positional_embeddings:

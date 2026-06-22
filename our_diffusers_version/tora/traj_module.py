@@ -333,8 +333,10 @@ class MGF(nn.Module):
         )
         self.flow_cond_norm = FloatGroupNorm(32, self.out_channels)
 
-    def forward(self, h, flow, T):
-        if flow is not None:
+    # MODIFIED: added parameters flow_feat2, M1, M2 for multi-object routing
+    def forward(self, h, flow, T, flow_feat2=None, M1=None, M2=None):
+        if flow_feat2 is None:
+            # Original single-object behaviour (unchanged)
             gamma_flow = self.flow_gamma_spatial(flow)
             beta_flow = self.flow_beta_spatial(flow)
             _, _, hh, wh = beta_flow.shape
@@ -345,4 +347,35 @@ class MGF(nn.Module):
             gamma_flow = rearrange(gamma_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
             beta_flow = rearrange(beta_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
             h = h + self.flow_cond_norm(h) * gamma_flow + beta_flow
-        return h
+            return h
+        else:
+            # NEW: Multi-object spatial routing
+            # Compute per-object modulation parameters
+            gamma1 = self.flow_gamma_spatial(flow)
+            beta1  = self.flow_beta_spatial(flow)
+            gamma2 = self.flow_gamma_spatial(flow_feat2)
+            beta2  = self.flow_beta_spatial(flow_feat2)
+
+            _, _, hh, wh = beta1.shape
+
+            # Temporal modulation applied separately
+            gamma1 = rearrange(gamma1, "(b f) c h w -> (b h w) c f", f=T)
+            beta1  = rearrange(beta1, "(b f) c h w -> (b h w) c f", f=T)
+            gamma1 = self.flow_gamma_temporal(gamma1)
+            beta1  = self.flow_beta_temporal(beta1)
+            gamma1 = rearrange(gamma1, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
+            beta1  = rearrange(beta1, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
+
+            gamma2 = rearrange(gamma2, "(b f) c h w -> (b h w) c f", f=T)
+            beta2  = rearrange(beta2, "(b f) c h w -> (b h w) c f", f=T)
+            gamma2 = self.flow_gamma_temporal(gamma2)
+            beta2  = self.flow_beta_temporal(beta2)
+            gamma2 = rearrange(gamma2, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
+            beta2  = rearrange(beta2, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
+
+            # Combine with spatial masks (M1, M2 are (B*T, 1, H, W))
+            gamma = M1 * gamma1 + M2 * gamma2
+            beta  = M1 * beta1  + M2 * beta2
+
+            h = h + self.flow_cond_norm(h) * gamma + beta
+            return h

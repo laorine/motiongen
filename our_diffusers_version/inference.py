@@ -1,7 +1,7 @@
 import argparse
 import tempfile
 from pathlib import Path
-from typing import Literal
+from typing import Literal, List, Optional
 
 import cv2
 import imageio
@@ -15,6 +15,37 @@ from tora.i2v_pipeline import ToraImageToVideoPipeline
 from tora.t2v_pipeline import ToraPipeline
 from tora.traj_utils import process_traj
 from torchvision.utils import flow_to_image
+
+
+# NEW: Helper to create spatial masks from bounding boxes
+def create_spatial_masks(bboxes_list: List[torch.Tensor], latent_shape=(60, 90), device='cpu'):
+    """
+    bboxes_list: list of [T, 4] tensors (cx, cy, w, h) in [0, 1].
+    Returns list of masks, each (1, T, 1, H_latent, W_latent).
+    """
+    num_objects = len(bboxes_list)
+    T = bboxes_list[0].shape[0]
+    H, W = latent_shape
+    masks = []
+    for bboxes in bboxes_list:
+        mask = torch.zeros(1, T, 1, H, W)
+        for t in range(T):
+            cx, cy, w, h = bboxes[t]
+            x1 = int((cx - w/2) * W)
+            y1 = int((cy - h/2) * H)
+            x2 = int((cx + w/2) * W)
+            y2 = int((cy + h/2) * H)
+            # Clamp to valid coordinates
+            x1, x2 = max(0, min(x1, W-1)), max(0, min(x2, W))
+            y1, y2 = max(0, min(y1, H-1)), max(0, min(y2, H))
+            mask[0, t, 0, y1:y2, x1:x2] = 1.0
+        masks.append(mask.to(device))
+    # Normalize overlapping regions
+    if num_objects > 1:
+        sum_masks = sum(masks)
+        sum_masks[sum_masks == 0] = 1.0
+        masks = [m / sum_masks for m in masks]
+    return masks
 
 
 def draw_points(video, points):
@@ -65,12 +96,13 @@ def export_to_video(video_frames, output_video_path: str = None, fps: int = 10, 
     return output_video_path
 
 
+# MODIFIED: generate_video now accepts lists of flows and points
 def generate_video(
     args: argparse.Namespace,
     prompt: str,
     model_path: str,
-    flow: torch.Tensor,
-    points: None,
+    flows: List[torch.Tensor],          # list of video_flow tensors, each (1, T, C, H, W)
+    points_list: List,                  # list of points trajectories for each object
     lora_path: str = None,
     lora_rank: int = 128,
     num_frames: int = 81,
@@ -154,15 +186,38 @@ def generate_video(
         pipe.transformer = torch.compile(pipe.transformer, backend="inductor")
         pipe.transformer.is_compiled = True
 
+    # NEW: Generate spatial masks from points
+    bboxes_list = []
+    for points in points_list:  # points shape (T, 2) pixel coordinates
+        T = points.shape[0]
+        norm_points = points.float()
+        norm_points[:, 0] /= width
+        norm_points[:, 1] /= height
+        w = 0.05   # fixed box width (5% of image)
+        h = 0.05   # fixed box height
+        bboxes = torch.stack([norm_points[:, 0], norm_points[:, 1],
+                              torch.full((T,), w), torch.full((T,), h)], dim=1)
+        bboxes_list.append(bboxes)
+
+    H_latent = height // 8
+    W_latent = width // 8
+    masks = create_spatial_masks(bboxes_list, latent_shape=(H_latent, W_latent), device='cuda')
+
+    # NEW: Prepare video_flow as list of tensors on GPU
+    flows_cuda = [f.to('cuda', dtype) for f in flows]
+
     # 4. Generate the video frames based on the prompt.
     # `num_frames` is the Number of frames to generate.
+    generator = torch.Generator().manual_seed(seed)
+
     if generate_type == "i2v":
         video_generate = pipe(
             height=height,
             width=width,
             prompt=prompt,
             image=image,
-            video_flow=flow,
+            video_flow=flows_cuda,          # pass as list
+            masks=tuple(masks),             # pass masks as tuple
             # The path of the image, the resolution of video will be the same as the image for CogVideoX1.5-5B-I2V, otherwise it will be 720 * 480
             num_videos_per_prompt=num_videos_per_prompt,  # Number of videos to generate per prompt
             num_inference_steps=num_inference_steps,  # Number of inference steps
@@ -174,7 +229,8 @@ def generate_video(
     elif generate_type == "t2v":
         video_generate = pipe(
             prompt=prompt,
-            video_flow=flow,
+            video_flow=flows_cuda,
+            masks=tuple(masks),
             num_videos_per_prompt=num_videos_per_prompt,
             num_inference_steps=num_inference_steps,
             num_frames=num_frames,
@@ -193,7 +249,7 @@ def generate_video(
             guidance_scale=guidance_scale,
             generator=torch.Generator().manual_seed(seed),  # Set the seed for reproducibility
         ).frames[0]
-    export_to_video(video_generate, output_path, fps, points)
+    export_to_video(video_generate, output_path, fps, points_list)
 
 
 if __name__ == "__main__":
@@ -261,8 +317,10 @@ if __name__ == "__main__":
     # for tora flow
     parser.add_argument("--flow_path", type=str, default=None, help="The path of the flow")
     parser.add_argument("--no_flow_injection", action="store_true", default=False, help="No flow injection")
+    # MODIFIED: --point_path now accepts multiple files (nargs="+")
     parser.add_argument(
-        "--point_path", type=str, nargs="+", default="cli", help="The path of the provided trajectory points"
+        "--point_path", type=str, nargs="+", default=None,
+        help="The path of the provided trajectory points (one per object)"
     )
 
     args = parser.parse_args()
@@ -273,38 +331,37 @@ if __name__ == "__main__":
     if args.enable_sageattention:
         import torch.nn.functional as F
         from sageattention import sageattn
-
         F.scaled_dot_product_attention = sageattn
 
-    if args.no_flow_injection:
-        print("No flow injection")
-        video_flow = None
-        points = None
-    elif args.flow_path:
-        print(f"Flow path: {args.flow_path}")
-        video_flow = torch.load(args.flow_path, map_location="cpu", weights_only=True)[:total_num_frames].unsqueeze_(0)
-        points = None
-    elif args.point_path:
-        print(f"Point path: {args.point_path}")
-        video_flow, points = process_traj(args.point_path, total_num_frames, (args.height, args.width), device="cpu")
-        video_flow = video_flow.unsqueeze_(0)
-    else:
-        print("No flow and points provided.")
-        video_flow = None
-        points = None
+    # NEW: Process multiple trajectories
+    flows = []
+    points_list = []
+    if not args.no_flow_injection and args.point_path:
+        for point_file in args.point_path:
+            video_flow, pts = process_traj(point_file, total_num_frames, (args.height, args.width), device="cpu")
+            flows.append(video_flow.unsqueeze(0))      # (1, T, H, W, C)
+            points_list.append(pts)
 
-    if video_flow is not None:
-        tmp = rearrange(video_flow[0], "T H W C -> T C H W")
-        video_flow = flow_to_image(tmp).unsqueeze_(0).to("cuda", dtype)  # [1 T C H W]
-        del tmp
-        video_flow = video_flow / (255.0 / 2) - 1
+        flows_converted = []
+        for flow in flows:
+            tmp = rearrange(flow[0], "T H W C -> T C H W")
+            flow_img = flow_to_image(tmp).unsqueeze_(0).to("cuda", dtype)  # (1, T, C, H, W)
+            flow_img = flow_img / (255.0 / 2) - 1
+            flows_converted.append(flow_img)
+        flows = flows_converted
+    elif args.no_flow_injection:
+        flows = None
+        points_list = []
+    else:
+        flows = None
+        points_list = []
 
     generate_video(
         args=args,
         prompt=args.prompt,
         model_path=args.model_path,
-        flow=video_flow,
-        points=points,
+        flows=flows if flows else None,
+        points_list=points_list,
         lora_path=args.lora_path,
         lora_rank=args.lora_rank,
         output_path=args.output_path,
