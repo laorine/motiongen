@@ -339,10 +339,10 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
         optical_flows.append(torch.tensor(optical_flow).to(device))
         masks.append(torch.tensor(mask).to(device))
     
-    all_masks = torch.stack(masks, axis=0)
+    all_masks = torch.stack(masks, dim=0)
     if len(masks) > 1:
         # Total coverage at each pixel: [1, T, H, W]
-        total_coverage = all_masks.sum(axis=0, keepdims=True)
+        total_coverage = all_masks.sum(dim=0, keepdims=True)
 
         # Where total > 1 (overlap), scale every mask down proportionally so
         # their sum is capped at 1.0.  Where total ≤ 1 (single or background),
@@ -352,7 +352,7 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
         all_masks   = all_masks / norm_factor
 
         # Sanity-check: maximum combined value should be ≤ 1.0
-        combined_max = all_masks.sum(axis=0).max()
+        combined_max = all_masks.sum(dim=0).max().item()
         print(f"[process_traj] post-normalisation combined mask max = {combined_max:.4f} "
               f"(should be ≤ 1.0)")
 
@@ -364,10 +364,10 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
 
         # Save first-frame visualisation for debugging
         obj_id   = i + 1
-        mask_vis = (mask_ch[0, ..., 0] * 255).astype(np.uint8)
+        mask_vis = (mask_ch[0, ..., 0].cpu().numpy()*255).astype(np.uint8)
         cv2.imwrite(f"mask_{obj_id}_before.png", mask_vis)
         print(f"[obj {obj_id}] mask saved (mask_{obj_id}_before.png)  "
-              f"non-zero pixels: {(mask_ch[0, ..., 0] > 0.05).sum()}")
+              f"non-zero pixels: {(mask_ch[0, ..., 0] > 0.05).sum().item()}")
 
         masks_tensors.append(torch.tensor(mask_ch).to(device))
 
