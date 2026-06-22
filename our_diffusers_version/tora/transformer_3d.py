@@ -142,7 +142,7 @@ class CogVideoXBlock(nn.Module):
             H, W = video_flow_feature[0].shape[-2:]
             T = norm_hidden_states.shape[1] // H // W
             h = rearrange(norm_hidden_states, "B (T H W) C -> (B T) C H W", H=H, W=W)
-            h = fuser(h, video_flow_feature, video_mask, T=T)
+            h = fuser(h, video_flow_feature, video_mask, T)
             norm_hidden_states = rearrange(h, "(B T) C H W ->  B (T H W) C", T=T)
 
         # attention

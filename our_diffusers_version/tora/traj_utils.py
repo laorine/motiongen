@@ -347,7 +347,8 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
         # Where total > 1 (overlap), scale every mask down proportionally so
         # their sum is capped at 1.0.  Where total ≤ 1 (single or background),
         # division by 1.0 leaves the masks unchanged.
-        norm_factor = np.maximum(total_coverage, 1.0)      # = max(Σ, 1.0)
+        norm_factor = total_coverage.clamp(min=1.0)
+        #norm_factor = np.maximum(total_coverage, 1.0)      # = max(Σ, 1.0)
         all_masks   = all_masks / norm_factor
 
         # Sanity-check: maximum combined value should be ≤ 1.0
@@ -359,7 +360,7 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
     masks_tensors = []
     for i in range(len(masks)):
         mask_norm = all_masks[i]                            # [T, H, W]
-        mask_ch   = np.expand_dims(mask_norm, axis=-1)     # [T, H, W, 1]
+        mask_ch = mask_norm.unsqueeze(-1)    # [T, H, W, 1]
 
         # Save first-frame visualisation for debugging
         obj_id   = i + 1

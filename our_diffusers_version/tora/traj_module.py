@@ -23,6 +23,7 @@ from einops import rearrange, reduce
 
 PRINT_DEBUG = True 
 SAVED_MASK = True
+_debug_call_count=0
 
 
 
@@ -371,8 +372,14 @@ class MGF(nn.Module):
                 norm_factor     = total_coverage.clamp(min=1.0)              # = max(Σ, 1.0)
                 resized_masks   = [m / norm_factor for m in resized_masks]  # normalize masks so that their sum at each spatial location is at most 1.0
 
+            delta_gamma_total = torch.zeros_like(gammas[0])
+            delta_beta_total = torch.zeros_like(betas[0])
+
             for gamma, beta, m in zip(gammas, betas, resized_masks):
-                h = h + self.flow_cond_norm(h) * (m * gamma) + (m * beta)
+                delta_gamma_total += m * gamma
+                delta_beta_total += m * beta
+
+            h = h + self.flow_cond_norm(h) * delta_gamma_total + delta_beta_total
 
             global _debug_call_count
             if _debug_call_count == 0 and len(gammas) >= 2:
