@@ -368,7 +368,7 @@ class MGF(nn.Module):
             
             if len(resized_masks) > 1:
                 masks_stacked   = torch.stack(resized_masks, dim=0)          # [N, BT, 1, hh, wh]
-                total_coverage  = masks_stacked.sum(dim=0, keepdim=True)     # [1, BT, 1, hh, wh]
+                total_coverage  = masks_stacked.sum(dim=0)     # [BT, 1, hh, wh]
                 norm_factor     = total_coverage.clamp(min=1.0)              # = max(Σ, 1.0)
                 resized_masks   = [m / norm_factor for m in resized_masks]  # normalize masks so that their sum at each spatial location is at most 1.0
 

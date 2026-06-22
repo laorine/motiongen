@@ -369,7 +369,7 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
         print(f"[obj {obj_id}] mask saved (mask_{obj_id}_before.png)  "
               f"non-zero pixels: {(mask_ch[0, ..., 0] > 0.05).sum().item()}")
 
-        masks_tensors.append(torch.tensor(mask_ch).to(device))
+        masks_tensors.append(mask_ch.to(device))
 
     return torch.stack(optical_flows), torch.stack(masks_tensors), processed_points
 
