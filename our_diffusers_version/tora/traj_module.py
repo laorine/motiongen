@@ -378,6 +378,7 @@ class MGF(nn.Module):
             combined_beta = betas[0].clone()
 
             for i in range (1, len(gammas)):
+                m = resized_masks[i]
                 combined_gamma += m * (gammas[i] - gammas[0])
                 combined_beta += m * (betas[i] - betas[0])
 
