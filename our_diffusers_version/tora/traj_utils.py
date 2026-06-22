@@ -337,7 +337,7 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
         
         #mask = np.expand_dims(mask, axis=-1)  # add channel dimension back to mask (T,H,W,1)
         optical_flows.append(torch.tensor(optical_flow).to(device))
-        masks.append(mask)
+        masks.append(torch.tensor(mask).to(device))
     
     all_masks = torch.stack(masks, axis=0)
     if len(masks) > 1:
