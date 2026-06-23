@@ -281,7 +281,7 @@ class ToraTransformer3DModel(ModelMixin, ConfigMixin, PeftAdapterMixin):
             use_conv=False,
         )
         # Tora motion-guidance fuser
-        self.fuser = nn.ModuleList([MGF(128, inner_dim, mask_norm="partition") for _ in range(num_layers)])
+        self.fuser = nn.ModuleList([MGF(128, inner_dim) for _ in range(num_layers)])
 
         # 1. Patch embedding
         self.patch_embed = CogVideoXPatchEmbed(
