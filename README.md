@@ -1,93 +1,92 @@
-# Improving Multi-object Motion Realism in Video Diffusion Models
+# Improving Multi-Object Realism in Video Diffusion Models
 
+This repository contains the First-Year, Second-Semester group project developed by a team of 4 students at **Télécom Paris** : **Laorine Lagarde**, **Nadir Mohamed**, **Salim Douida**, **Maximilien Dubus**, supervised by **Kaouther Messaoud**.
 
+## Project Overview
 
-## Getting started
+The objective of this project was to extend the capabilities of **Tora**, a trajectory-oriented video generation framework, to handle **multi-object scenarios with independent trajectories**. While the base Tora framework demonstrates high motion fidelity for single-object trajectory control, it struggles significantly when managing scenarios where multiple objects follow distinct paths simultaneously.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+> **Project Status:** This exploratory work concluded without a definitive performance improvement over the base model. This repository primarily documents our implementation attempts, the constraints encountered, and our analytical findings on why the proposed modifications failed at inference time.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+---
 
-## Add your files
+## Theoretical Background & References
 
-* [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+Our work builds directly upon the official Tora framework:
+* **Tora Research Paper:** [Tora: Trajectory-oriented Diffusion Transformer for Video Generation (CVPR 2025)](https://arxiv.org/abs/2407.21705)
+* **Base Repository:** [Official Alibaba Tora GitHub](https://github.com/alibaba/Tora)
 
-```
-cd existing_repo
-git remote add origin https://gitlab.telecom-paris.fr/proj104/2025-2026/motiongen.git
-git branch -M main
-git push -uf origin main
-```
+Tora relies on two primary components to steer Diffusion Transformers (DiT):
+1.  **Trajectory Extractor (TE):** Encodes trajectory paths into motion patches inhabiting the same latent space as the video patches.
+2.  **Motion-Guidance Fuser (MGF):** Integrates these motion patches directly into DiT blocks via adaptive normalization layers to generate trajectory-aligned videos.
 
-## Integrate with your tools
+---
 
-* [Set up project integrations](https://gitlab.telecom-paris.fr/proj104/2025-2026/motiongen/-/settings/integrations)
+## Technical Difficulties & Constraints
 
-## Collaborate with your team
+Several infrastructure and resource limitations impacted our scope of execution during the semester:
+* **Virtual Machine Constraints:** Managing restricted storage environments when handling and downloading massive pretrained model weights.
+* **Environment Hurdles:** Resolving deep dependency package conflicts while setting up the precise Conda environment required for the official Tora codebase.
+* **Strict VRAM Limitations:** Due to strict hardware constraints on our virtual machines, **retraining or fine-tuning the base model to understand multiple trajectories was impossible**.
 
-* [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+---
 
-## Test and Deploy
+## Explored Methodology
 
-Use the built-in continuous integration in GitLab.
+To tackle the multi-object issue without retraining, we explored three main paths:
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+### 1. Prompt Engineering
+We tested explicit object descriptions inside the text prompts to try and guide semantic separation. This resulted in **no consistent improvement** in separating multi-trajectory behaviors.
 
-***
+### 2. Trajectory Smoothing
+We varied the Gaussian kernel size applied during the trajectory step to smooth out motion paths. This yielded **no significant effect** on the overall object separation.
 
-# Editing this README
+### 3. Spatially Routed MGF (`tora_new_formula.pdf`)
+This was the core custom technical implementation suggested by Ms.Messaoud:
+![New Method Diagram](NewMethodDiag.png)
+* **Concept:** Instead of passing a combined trajectory through a single pipeline, we implemented **separate trajectory encoders** for individual object trajectories ($T_1$ and $T_2$).
+* **Spatial Masking:** It introduced trajectory-specific modulation matrices combined with spatial masks ($M_1, M_2$) designed to explicitly flag which latent regions corresponded to each specific object.
+* **Outcome:** This method reduced overall object consistency and introduced spatial ambiguity, failing to separate the paths cleanly.
+You can find more details in the file **`tora_new_formula.pdf`**
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### Why It Didn't Work 
+The base Tora model was trained without being able to isolate or separate two simultaneous trajectories. By injecting multiple spatially isolated trajectories abruptly during inference (without fine-tuning), the latent representations were pushed completely **Out-of-Distribution (OOD)**. This sudden shift confuses the model's global self-attention mechanism, causing it to compensate by cross-attending to the isolated features and merging independent objects into a single trajectory stream.
 
-## Suggestions for a good README
+---
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## Repository & Branch Structure
 
-## Name
-Choose a self-explaining name for your project.
+Because no definitive performance boost was achieved, the `main` branch does not hold a modified final framework. Instead, our project history is preserved behaviorally:
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+* **`main` Branch:** Contains a comprehensive tracking markdown file, **`SUIVI.md`**. This file serves as our project logbook, detailing exactly what everyone tried, what they accomplished, and the precise timeline/dates of their experiments. It also contains a folder **Generated_videos** which stores mutiple videos generated and a file **`promptTrajVideo.txt`** with the pompt associated to the videos. 
+* **Teammate Branches:** Each team member's isolated tests and individual code experiments remain archived across their respective feature branches so you can easily review what we tried.
+---
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## Setup & Inference Guide
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+To run video generation using this codebase, first complete the baseline environment setup and download the necessary weights according to the official Tora setup guide. 
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+Once your environment is ready, use the following production workflow to connect and execute generations:
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+### 1. Connect to the Server Cluster
+Establish your SSH tunnel and connect to the remote workstation:
+ssh <your_personal_ssh_keys>
+ssh artishow_2026@137.194.176.64
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### 2. Activate the environment
+cd /data_slow/tora/Tora/diffusers-version
+conda activate tora_diffusers
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### 3. Execute Inference
+python inference.py \
+  --prompt "A squirrel gathering nuts." \
+  --model_path ../../Tora/diffusers-version/ckpts/Tora_T2V_diffusers\
+  --output_path output.mp4 \
+  --generate_type t2v \
+  --point_path ../sat/trajs/pause.txt \
+  --enable_model_cpu_offload \
+  --enable_slicing \
+  --enable_tiling
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### 4. Retrieve your video file
+scp -J <your_personal_ssh_keys> artishow_2026@137.194.176.64:/data_slow/tora/Tora/diffusers-version/output.mp4 .
