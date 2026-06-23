@@ -360,29 +360,33 @@ class MGF(nn.Module):
                 beta_flow = rearrange(beta_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
 
                 mask_resized = F.interpolate(mask, size=(hh, wh), mode="area") # dynamically resize the mask to match the current feature resoltution
-                #mask_dilated = F.max_pool2d(mask_resized, kernel_size=9, stride=1, padding=4)  # dilate the mask to cover neighboring areas
-
+                mask_dilated = F.max_pool2d(mask_resized, kernel_size=11, stride=1, padding=5)  # dilate the mask to cover neighboring areas
+                mask_smoothed = F.avg_pool2d(mask_dilated, kernel_size=5, stride=1, padding=2)  # smooth the mask to avoid sharp transitions
+                
                 gammas.append(gamma_flow)
                 betas.append(beta_flow)
-                resized_masks.append(mask_resized)
+                resized_masks.append(mask_smoothed)
             
             if len(resized_masks) > 1:
                 masks_stacked   = torch.stack(resized_masks, dim=0)          # [N, BT, 1, hh, wh]
                 total_coverage  = masks_stacked.sum(dim=0)     # [BT, 1, hh, wh]
                 norm_factor     = total_coverage.clamp(min=1.0)              # = max(Σ, 1.0)
                 resized_masks   = [m / norm_factor for m in resized_masks]  # normalize masks so that their sum at each spatial location is at most 1.0
+                final_coverage = torch.stack(resized_masks, dim=0).sum(dim=0) # in order to create the background mask
+            else:
+                final_coverage = resized_masks[0]
+            
+            delta_gamma_total = torch.zeros_like(gammas[0])
+            delta_beta_total = torch.zeros_like(betas[0])
+            
+            m_bg = (1.0 - final_coverage).clamp(min=0.0)  # background mask
+            delta_gamma_total += m_bg * gammas[0]  # apply the first gamma to the background (supposed to be the same background info throught all the gammas[i])
+            delta_beta_total += m_bg * betas[0]  
 
-            #delta_gamma_total = torch.zeros_like(gammas[0])
-            #delta_beta_total = torch.zeros_like(betas[0])
-            combined_gamma = gammas[0].clone()
-            combined_beta = betas[0].clone()
-
-            for i in range (1, len(gammas)):
-                m = resized_masks[i]
-                combined_gamma += m * (gammas[i] - gammas[0])
-                combined_beta += m * (betas[i] - betas[0])
-
-            h = h + self.flow_cond_norm(h) * combined_gamma + combined_beta
+            for gamma, beta, m in zip(gammas, betas, resized_masks):
+                delta_gamma_total += m * gamma
+                delta_beta_total  += m * beta
+            h = h + self.flow_cond_norm(h) * delta_gamma_total + delta_beta_total
 
             global _debug_call_count
             if _debug_call_count == 0 and len(gammas) >= 2:
@@ -397,11 +401,12 @@ class MGF(nn.Module):
                     print(f"  max combined mask value (should be ≤ 1): {total.max().item():.4f}")
     
                 # Save latent-space masks for visual inspection
+                
                 try:
                     from torchvision.utils import save_image
                     for i, m in enumerate(resized_masks):
                         img = m[0, 0].float().unsqueeze(0)   # [1, hh, wh]
-                        save_image(img, f"mask_{i+1}_latent.png", normalize=True)
+                        save_image(img, f"../../mask_{i+1}_latent.png", normalize=True)
                     print("[MGF debug] Latent masks saved: mask_1_latent.png, mask_2_latent.png, …")
                 except Exception as e:
                     print(f"[MGF debug] Could not save latent mask images: {e}")

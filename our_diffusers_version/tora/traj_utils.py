@@ -282,7 +282,7 @@ def get_flow(points, optical_flow, video_len):
 def process_traj(points_files, num_frames, video_size, device="cpu"):
     h, w = video_size
  
-    # Adaptive radius: ~8 % of the shorter dimension, bounded to [20, 80] px
+    # ~8 % of the shorter dimension, bounded to [20, 80] px
     mask_radius = int(min(h, w) * 0.08)
     mask_radius = max(20, min(mask_radius, 80))
     print(f"Using mask radius: {mask_radius}px for video size {video_size}")
@@ -323,8 +323,8 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
             if t == 0:
                 obj_id = len(optical_flows) + 1
                 mask_vis = (mask[t] * 255).astype(np.uint8)
-                cv2.imwrite(f"mask_{obj_id}_before.png", mask_vis)
-                print("masked_before savec for object", obj_id)
+                cv2.imwrite(f"mask_{obj_id}_raw.png", mask_vis)
+                print("mask_raw saved for object", obj_id)
         
         for i in range(1, num_frames):
             optical_flow[i] = cv2.filter2D(optical_flow[i], -1, blur_kernel)
@@ -365,8 +365,8 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
         # Save first-frame visualisation for debugging
         obj_id   = i + 1
         mask_vis = (mask_ch[0, ..., 0].cpu().numpy()*255).astype(np.uint8)
-        cv2.imwrite(f"mask_{obj_id}_before.png", mask_vis)
-        print(f"[obj {obj_id}] mask saved (mask_{obj_id}_before.png)  "
+        cv2.imwrite(f"mask_{obj_id}_normalized.png", mask_vis)
+        print(f"[obj {obj_id}] mask saved (mask_{obj_id}_normalized.png)  "
               f"non-zero pixels: {(mask_ch[0, ..., 0] > 0.05).sum().item()}")
 
         masks_tensors.append(mask_ch.to(device))
