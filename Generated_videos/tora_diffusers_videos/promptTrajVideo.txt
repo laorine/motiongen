@@ -123,3 +123,20 @@
 |                            |industrial, and highly detailed, perfectly capturing the   |                   |
 |                            |intersecting dynamics of the two distinct vehicles.        |                   |
 +----------------------------+-----------------------------------------------------------+-------------------+
+|cityv2                      |A photorealistic, high-resolution cinematic shot of an     |line_d1, line_d2   |
+| V3N, diagonal trajs        |elevated urban railway viaduct during a misty, overcast    |                   |
+|                            |morning. In the background, a sleek silver commuter train  |                   |
+|                            |travels smoothly and horizontally from the left to the     |                   |
+|                            |right along the elevated tracks. In the sharp foreground, a|                   |
+|                            |high-tech black camera drone descends gracefully in a      |                   |
+|                            |perfectly straight vertical line, starting from the grey   |                   |
+|                            |sky, passing in front of the train, and continuing its     |                   |
+|                            |descent towards the unseen streets below. The camera       |                   |
+|                            |focuses sharply on the descending drone and the moving     |                   |
+|                            |train, while the distant city skyline is softly blurred to |                   |
+|                            |create a realistic depth of field. Natural, diffused       |                   |
+|                            |lighting highlights the metallic sheen of the train and the|                   |
+|                            |matte finish of the drone. The overall atmosphere is calm, |                   |
+|                            |industrial, and highly detailed, perfectly capturing the   |                   |
+|                            |intersecting dynamics of the two distinct vehicles.        |                   |
++----------------------------+-----------------------------------------------------------+-------------------+
