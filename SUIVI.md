@@ -123,6 +123,7 @@ Did an easy set up of our git in the VM so that everyone can create his branch w
   - parachute.mp4: Similar to autumn.mp4, even though I specified a still background in the prompt.
 
 - Laorine : Tried again to add a background mask with a smaller noise. Did not work
+- Maximilien : Creation of a 'maximilien' branch on GitLab. Generation of a video using Tora.
 
 #### 12/06 :
 - Laorine : Did a first version of the poster and sent it to Ms Messaoud.
