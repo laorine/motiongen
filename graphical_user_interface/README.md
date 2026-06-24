@@ -36,10 +36,10 @@ Installation
 ------------
 Only four files will be committed to Git for the minimal distribution:
 
-- `ssh_config_example` — example SSH config to copy into `~/.ssh/config`.
+- `ssh_config_example.txt` — example SSH config to copy into `~/.ssh/config`.
 - `tora_gui.py` — the GUI application.
 - `tora_ssh.py` — SSH/SFTP and remote orchestration module.
-- `README_ULTIME.md` — this document.
+- `README.md` — this document.
 
 Create and activate a virtual environment (PowerShell):
 
