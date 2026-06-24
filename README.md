@@ -102,3 +102,6 @@ As a complementary side project, a desktop application was developed to simplify
 Beyond trajectory creation, the GUI integrates the complete inference workflow. Through an SSH/SFTP connection (with `Paramiko`) to the Télécom Paris GPU cluster, it automatically uploads the generated trajectory and text prompt, launches Tora inference on the remote machine, monitors generation progress, and downloads the resulting video once completed.
 This eliminates the need for manual command-line interaction, file transfers, and remote execution steps, providing a streamlined end-to-end environment for experimenting with trajectory-guided video generation.
 
+![demoguiapp](graphical_user_interface/demo_gui_app.png)
+
+
