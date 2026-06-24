@@ -139,12 +139,14 @@ Did an easy set up of our git in the VM so that everyone can create his branch w
 #### 22/06 : 
 - Maximilien : Generated SSH keys to enable password-free access to the remote machine (allowing for automated connections within a Python script). Added public keys to the `authorized_keys` files on both the remote machine and the gateway. Configured the system for an SSH double-hop connection.
 Selected `PySide6` for the GUI and `Paramiko` for automated SSH connections.
+- Laorine : Tried changing the radius of the masks in order to debug and understand better where it is going wrong. I also normalized the masks in order to minimize the explosion or the disapearence of the objects. Did not see any significant change in the videos generated.
 
 
 #### 23/06 :
 - Maximilien : Developed an initial GUI prototype. Implemented user options to either draw a trajectory freehand or use predefined shapes (circle, rectangle, triangle, line). Implemented sampling for user-drawn trajectories (retaining a specific number of points, typically between 20 and 100, to define the path). Implemented copy/paste functionality and trajectory export to .txt format as a sequence of points (the format required by Tora).
+- Laorine : The real problem seems to really be about the background. This makes sense as the model was not train to generate only on masks that follow a trajecetory. I tried (again) the implementation of a background mask and made sure it was not taken into consideration in the trajectory merge. Still no significant change. I also did the Readme of the project to help the COPIL understand this repo.
 
 
 #### 24/06 :
 - Maximilien : Created a `Generate` button designed to capture the user's prompt and trajectory, transfer them to the remote machine, execute the video generation command, and retrieve the resulting video to my local PC. Made multiple attempts to successfully make the execution of the command on the remote machine work.
-
+- Laorine : Maybe I focused to much on the traj_module (whe the method is mainly implemented). I tried to deal with the background mask before (in the transformer_3d) to try and stabilize it directly in the optical flow. Still no big changes.
