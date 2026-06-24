@@ -1,0 +1,24 @@
+# À placer dans ~/.ssh/config (sans extension)
+
+# ========================================
+# Bastion (Passerelle)
+# ========================================
+Host ssh.enst.fr
+    HostName ssh.enst.fr
+    User dubus-25
+    IdentityFile ~/.ssh/id_rsa
+    ForwardAgent yes
+    Port 22
+    # Timeout (en secondes)
+    ConnectTimeout 30
+
+# ========================================
+# Machine GPU distante (via ProxyJump)
+# ========================================
+Host 137.194.176.64
+    HostName 137.194.176.64
+    User artishow_2026
+    IdentityFile ~/.ssh/id_rsa
+    ProxyJump dubus-25@ssh.enst.fr
+    Port 22
+    ConnectTimeout 30
