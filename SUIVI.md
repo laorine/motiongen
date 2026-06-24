@@ -137,7 +137,8 @@ Did an easy set up of our git in the VM so that everyone can create his branch w
 - Laorine : Ms Messaoud helped me rephrase some text on the poster. She then validated it and I was able to hand in the poster.
 
 #### 22/06 : 
-- Maximilien : Generated SSH keys to enable password-free connections to the remote machine (allowing for automated access via Python scripts without hardcoding passwords).
+- Maximilien : Generated SSH keys to enable password-free access to the remote machine (allowing for automated connections within a Python script). Added public keys to the `authorized_keys` files on both the remote machine and the gateway. Configured the system for an SSH double-hop connection.
+
 
 #### 23/06 :
 
