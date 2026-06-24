@@ -138,6 +138,8 @@ Did an easy set up of our git in the VM so that everyone can create his branch w
 
 #### 22/06 : 
 - Maximilien : Generated SSH keys to enable password-free access to the remote machine (allowing for automated connections within a Python script). Added public keys to the `authorized_keys` files on both the remote machine and the gateway. Configured the system for an SSH double-hop connection.
+Choix d'utilisation de PySide6 pour l'interface graphique et paramiko pour les connexions SSH automatisés.
+
 
 
 #### 23/06 :
