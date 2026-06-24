@@ -344,8 +344,20 @@ class MGF(nn.Module):
             gammas = []
             betas = []
             resized_masks = []
+            #dealing with the static background
+            bg_flow = flows[-1] 
+            gamma_bg = self.flow_gamma_spatial(bg_flow)
+            beta_bg = self.flow_beta_spatial(bg_flow)
 
-            for flow, mask in zip(flows, masks):
+            _, _, hh, wh = beta_bg.shape
+            gamma_bg = rearrange(gamma_bg, "(b f) c h w -> (b h w) c f", f=T)
+            beta_bg = rearrange(beta_bg, "(b f) c h w -> (b h w) c f", f=T)
+            gamma_bg = self.flow_gamma_temporal(gamma_bg)
+            beta_bg = self.flow_beta_temporal(beta_bg)
+            gamma_bg = rearrange(gamma_bg, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
+            beta_bg = rearrange(beta_bg, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
+
+            for flow, mask in zip(flows[:-1], masks):
                 gamma_flow = self.flow_gamma_spatial(flow)
                 beta_flow = self.flow_beta_spatial(flow)
 
@@ -358,7 +370,7 @@ class MGF(nn.Module):
 
                 gamma_flow = rearrange(gamma_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
                 beta_flow = rearrange(beta_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
-
+                
                 mask_resized = F.interpolate(mask, size=(hh, wh), mode="area") # dynamically resize the mask to match the current feature resoltution
                 mask_dilated = F.max_pool2d(mask_resized, kernel_size=11, stride=1, padding=5)  # dilate the mask to cover neighboring areas
                 mask_smoothed = F.avg_pool2d(mask_dilated, kernel_size=5, stride=1, padding=2)  # smooth the mask to avoid sharp transitions
@@ -380,10 +392,10 @@ class MGF(nn.Module):
             delta_beta_total = torch.zeros_like(betas[0])
             
             m_bg = (1.0 - final_coverage).clamp(min=0.0)  # background mask
-            delta_gamma_total += m_bg * gammas[0]  # apply the first gamma to the background (supposed to be the same background info throught all the gammas[i])
-            delta_beta_total += m_bg * betas[0]  
+            delta_gamma_total += m_bg * gamma_bg 
+            delta_beta_total += m_bg * beta_bg  
 
-            for gamma, beta, m in zip(gammas, betas, resized_masks):
+            for gamma, beta, m in zip(gammas, betas, resized_masks[:-1]):
                 delta_gamma_total += m * gamma
                 delta_beta_total  += m * beta
             h = h + self.flow_cond_norm(h) * delta_gamma_total + delta_beta_total
