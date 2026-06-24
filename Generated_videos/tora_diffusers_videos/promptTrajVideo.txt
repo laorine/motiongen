@@ -146,3 +146,39 @@
 |                            |scene is set against a softly blurred, serene green forest |                   |
 |                            |background.                                                |                   |
 +----------------------------+-----------------------------------------------------------+-------------------+
+|planachutev2                |A completely static, fixed-camera shot of a serene green   |line_h, line_v     |
+| V5N                        |meadow under a clear blue sky. In the middle distance, a   |                   |
+|                            |small white airplane flies smoothly and purely horizontally|                   |
+|                            |from the left side of the frame to the right. In the sharp |                   |
+|                            |foreground, a bright red parachute descends perfectly      |                   |
+|                            |straight down along a vertical line. The camera remains    |                   |
+|                            |entirely stationary, ensuring the background landscape does|                   |
+|                            |not move or pan at all. The lighting is bright and natural,|                   |
+|                            |sharply illuminating both moving objects. The focus remains|                   |
+|                            |strictly on the descending parachute and the crossing      |                   |
+|                            |airplane against the still environment.                    |                   |
++----------------------------+-----------------------------------------------------------+-------------------+
+|planachutev3                |A completely static, fixed-camera shot of a serene green   |line_h, line_v     |
+| V4N                        |meadow under a clear blue sky. In the middle distance, a   |                   |
+|                            |small white airplane flies smoothly and purely horizontally|                   |
+|                            |from the left side of the frame to the right. In the sharp |                   |
+|                            |foreground, a bright red parachute descends perfectly      |                   |
+|                            |straight down along a vertical line. The camera remains    |                   |
+|                            |entirely stationary, ensuring the background landscape does|                   |
+|                            |not move or pan at all. The lighting is bright and natural,|                   |
+|                            |sharply illuminating both moving objects. The focus remains|                   |
+|                            |strictly on the descending parachute and the crossing      |                   |
+|                            |airplane against the still environment.                    |                   |
++----------------------------+-----------------------------------------------------------+-------------------+
+|planachutev4                |A completely static, fixed-camera shot of a serene green   |line_h, line_v     |
+| V5.1N                      |meadow under a clear blue sky. In the middle distance, a   |                   |
+|                            |small white airplane flies smoothly and purely horizontally|                   |
+|                            |from the left side of the frame to the right. In the sharp |                   |
+|                            |foreground, a bright red parachute descends perfectly      |                   |
+|                            |straight down along a vertical line. The camera remains    |                   |
+|                            |entirely stationary, ensuring the background landscape does|                   |
+|                            |not move or pan at all. The lighting is bright and natural,|                   |
+|                            |sharply illuminating both moving objects. The focus remains|                   |
+|                            |strictly on the descending parachute and the crossing      |                   |
+|                            |airplane against the still environment.                    |                   |
++----------------------------+-----------------------------------------------------------+-------------------+
