@@ -344,20 +344,8 @@ class MGF(nn.Module):
             gammas = []
             betas = []
             resized_masks = []
-            #dealing with the static background
-            bg_flow = flows[-1] 
-            gamma_bg = self.flow_gamma_spatial(bg_flow)
-            beta_bg = self.flow_beta_spatial(bg_flow)
-
-            _, _, hh, wh = beta_bg.shape
-            gamma_bg = rearrange(gamma_bg, "(b f) c h w -> (b h w) c f", f=T)
-            beta_bg = rearrange(beta_bg, "(b f) c h w -> (b h w) c f", f=T)
-            gamma_bg = self.flow_gamma_temporal(gamma_bg)
-            beta_bg = self.flow_beta_temporal(beta_bg)
-            gamma_bg = rearrange(gamma_bg, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
-            beta_bg = rearrange(beta_bg, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
-
-            for flow, mask in zip(flows[:-1], masks):
+           
+            for flow, mask in zip(flows, masks):
                 gamma_flow = self.flow_gamma_spatial(flow)
                 beta_flow = self.flow_beta_spatial(flow)
 
@@ -372,13 +360,17 @@ class MGF(nn.Module):
                 beta_flow = rearrange(beta_flow, "(b h w) c f -> (b f) c h w", h=hh, w=wh)
                 
                 mask_resized = F.interpolate(mask, size=(hh, wh), mode="area") # dynamically resize the mask to match the current feature resoltution
-                mask_dilated = F.max_pool2d(mask_resized, kernel_size=11, stride=1, padding=5)  # dilate the mask to cover neighboring areas
-                mask_smoothed = F.avg_pool2d(mask_dilated, kernel_size=5, stride=1, padding=2)  # smooth the mask to avoid sharp transitions
+                mask_dilated = F.max_pool2d(mask_resized, kernel_size=5, stride=1, padding=2)  # dilate the mask to cover neighboring areas
+                mask_smoothed = F.avg_pool2d(mask_dilated, kernel_size=3, stride=1, padding=1)  # smooth the mask to avoid sharp transitions
                 
                 gammas.append(gamma_flow)
                 betas.append(beta_flow)
-                resized_masks.append(mask_smoothed)
-            
+                # Clamp strict to [0.0, 1.0] for safe Alpha Compositing
+                resized_masks.append(mask_smoothed.clamp(0.0, 1.0))
+
+            combined_gamma = gammas[0].clone()
+            combined_beta  = betas[0].clone()  
+            """          
             if len(resized_masks) > 1:
                 masks_stacked   = torch.stack(resized_masks, dim=0)          # [N, BT, 1, hh, wh]
                 total_coverage  = masks_stacked.sum(dim=0)     # [BT, 1, hh, wh]
@@ -387,18 +379,15 @@ class MGF(nn.Module):
                 final_coverage = torch.stack(resized_masks, dim=0).sum(dim=0) # in order to create the background mask
             else:
                 final_coverage = resized_masks[0]
-            
-            delta_gamma_total = torch.zeros_like(gammas[0])
-            delta_beta_total = torch.zeros_like(betas[0])
-            
-            m_bg = (1.0 - final_coverage).clamp(min=0.0)  # background mask
-            delta_gamma_total += m_bg * gamma_bg 
-            delta_beta_total += m_bg * beta_bg  
+            """
 
-            for gamma, beta, m in zip(gammas, betas, resized_masks[:-1]):
-                delta_gamma_total += m * gamma
-                delta_beta_total  += m * beta
-            h = h + self.flow_cond_norm(h) * delta_gamma_total + delta_beta_total
+            for i in range (1,len(gammas)):
+                m = resized_masks[i]
+                # overlapping objects
+                combined_gamma = combined_gamma * (1 - m) + gammas[i] * m
+                combined_beta  = combined_beta  * (1 - m) + betas[i] * m
+                
+            h = h + self.flow_cond_norm(h) * combined_gamma + combined_beta
 
             global _debug_call_count
             if _debug_call_count == 0 and len(gammas) >= 2:

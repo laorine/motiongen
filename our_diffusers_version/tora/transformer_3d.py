@@ -488,22 +488,14 @@ class ToraTransformer3DModel(ModelMixin, ConfigMixin, PeftAdapterMixin):
             #transpose list to [layer][N_object]
             video_flow_features = [[video_flow_features_list[n][layer] for n in range(N)] for layer in range(len(self.transformer_blocks))]"""
             
-            #trying to make the background still (using to left corner)
-            bg_profile = video_flow[:,0:1,:,:,0:1,0:1] # B,1,T,C,1,1
-            static_flow = bg_profile.expand(B,1,T,C,H,W)
-            video_flow_with_bg = torch.cat([video_flow, static_flow], dim=1)
-
-
-            video_flow_batched = rearrange(video_flow_with_bg, "b n t d h w -> (b n) d t h w", n = N+1)
+            video_flow_batched = rearrange(video_flow, "b n t d h w -> (b n) d t h w")
             batched_features_list = self.traj_extractor(video_flow_batched)
             video_flow_features = []
-            
-            N_plus_1 = N + 1
+        
             #On redistribue les features par objet proprement
             for layer_idx, batched_feat in enumerate(batched_features_list):
-                # batched_feat a la forme ( (B * N * T_latent), C, H, W )
-                feat = rearrange(batched_feat, "(b n t) c h w -> n (b t) c h w", b=B, n=N_plus_1)
-                layer_features = [feat[i] for i in range(N_plus_1)]
+                feat = rearrange(batched_feat, "(b n t) c h w -> n (b t) c h w", b=B, n=N)
+                layer_features = [feat[i] for i in range(N)]
                 video_flow_features.append(layer_features)
 
             if video_mask is not None:

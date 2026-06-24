@@ -325,7 +325,7 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
    h, w = video_size
    # ~15 % of the shorter dimension, bounded to [20, 80] px
    mask_radius = int(min(h, w) * 0.15)
-   mask_radius = max(30, min(mask_radius, 100))
+   mask_radius = max(40, min(mask_radius, 100))
    print(f"Using mask radius: {mask_radius}px for video size {video_size}")
    # Single, moderate Gaussian sigma (one-third of radius keeps the blob tight)
    blur_sigma  = max(mask_radius // 3, 5)
