@@ -34,7 +34,7 @@ First meeting with Ms. Messaoud
 - Salim: Tried unsuccessfully to debug our virtual environment in order to generate our first video after noticing a versioning problem between the Pytorch and Intel MKL libraries.
 
 #### 27/03:
-We realised that the space in the root is 98% used. We moved to another folder called data_slow (the name is really appropriate but at least only 15% is used).
+We realised that the space in the root is 98% used. We moved to another folder called `data_slow` (the name is really appropriate but at least only 15% is used).
 - Laorine : helped with the initialisation of the repo on the virtual machine
 
 - Nadir : Was able to download all the requirements but generating a video takes to much RAM that we do not have.
@@ -65,7 +65,7 @@ Ms Messaoud tried to get us more RAM but it was not possible with the school. Sh
          Conclusion: with a prompt that now includes more details about the desired object, its movements, and the camera movements, the generated video contains far fewer patterns and produces fewer unrealistic elements.
 
 
-- Maximilien : I tried to get the "Go-with-the-flow" AI working. It failed because the remote machine tries to open a window even though it doesn't have a screen. I tried using VcXsrv (Xlunch) and VS Code Remote SSH to send the display data to my PC, but I got a display error (the data sending is probably blocked by X11Forwarding being set to no on the remote machine).
+- Maximilien : I tried to get the "Go-with-the-flow" AI working. It failed because the remote machine tries to open a window even though it doesn't have a screen. I tried using `VcXsrv` (`Xlunch`) and VS Code Remote SSH to send the display data to my PC, but I got a display error (the data sending is probably blocked by `X11Forwarding` being set to no on the remote machine).
 
 #### 06/05:
 - Laorine : generated different videos with two animals and two trajectory in order to find the failure cases of the model for a multi object animation.
@@ -73,7 +73,7 @@ Ms Messaoud tried to get us more RAM but it was not possible with the school. Sh
 #### 13/05 :
 - Nadir: Generated videos with more simple trajectories which intersects. In both case, one of the trajectories is ignored, even so these trajectories are simple (spiral and line).
 
-- Maximilien : Local creation of the animation model's graphical interface (requiring a screen but not a graphics card). The idea is to run it on the remote machine's GPU using the generated data to launch the video stream. An attempt was made to install the model, but numerous dependency issues arose (py3nvml, psutil, even a font: Zilla Slab...). The Go-With-The-Flow AI was abandoned.
+- Maximilien : Local creation of the animation model's graphical interface (requiring a screen but not a graphics card). The idea is to run it on the remote machine's GPU using the generated data to launch the video stream. An attempt was made to install the model, but numerous dependency issues arose (`py3nvml`, `psutil`, even a font: `Zilla Slab`...). The Go-With-The-Flow AI was abandoned.
 
 - Everyone : braistorming on the possible upgrades of the model. We cannot change anything that would need to train again because we do not have the capacity to do so (not enough GPU). The main problem with this model is when there are two trajectories. It can sometime work if the 2 trajectories do not cross. But otherwise the main problem is that the model has some difficulties attributing a trajectory to each objects (cf exemples in generated videos). ere are different possibilities : 
   - smoothing the trajectory in order to hope for a better flow.
@@ -138,11 +138,13 @@ Did an easy set up of our git in the VM so that everyone can create his branch w
 
 #### 22/06 : 
 - Maximilien : Generated SSH keys to enable password-free access to the remote machine (allowing for automated connections within a Python script). Added public keys to the `authorized_keys` files on both the remote machine and the gateway. Configured the system for an SSH double-hop connection.
-Selected PySide6 for the GUI and Paramiko for automated SSH connections.
+Selected `PySide6` for the GUI and `Paramiko` for automated SSH connections.
 
 
 #### 23/06 :
-- Maximilien : Developed an initial GUI prototype. Implemented user options to either draw a trajectory freehand or use predefined shapes (circle, rectangle, triangle, line). Implemented sampling for user-drawn trajectories (retaining a specific number of points—typically between 20 and 100—to define the path). Implemented copy/paste functionality and trajectory export to .txt format as a sequence of points (the format required by Tora).
+- Maximilien : Developed an initial GUI prototype. Implemented user options to either draw a trajectory freehand or use predefined shapes (circle, rectangle, triangle, line). Implemented sampling for user-drawn trajectories (retaining a specific number of points, typically between 20 and 100, to define the path). Implemented copy/paste functionality and trajectory export to .txt format as a sequence of points (the format required by Tora).
 
 
 #### 24/06 :
+- Maximilien : Created a `Generate` button designed to capture the user's prompt and trajectory, transfer them to the remote machine, execute the video generation command, and retrieve the resulting video to my local PC. Made multiple attempts to successfully make the execution of the command on the remote machine work.
+
