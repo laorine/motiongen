@@ -364,8 +364,7 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
            max_val = mask[t].max()
            if max_val > 1e-8:
                mask[t] = mask[t] / max_val
-
-            """
+               """
            if t == 0:
                obj_id = len(optical_flows) + 1
                mask_vis = (mask[t] * 255).astype(np.uint8)
