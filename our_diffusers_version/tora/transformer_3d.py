@@ -494,7 +494,7 @@ class ToraTransformer3DModel(ModelMixin, ConfigMixin, PeftAdapterMixin):
             video_flow_with_bg = torch.cat([video_flow, static_flow], dim=1)
 
 
-            video_flow_batched = rearrange(video_flow, "b N_plus_1 t d h w -> (b N_plus_1) d t h w")
+            video_flow_batched = rearrange(video_flow_with_bg, "b n t d h w -> (b n) d t h w", n = N+1)
             batched_features_list = self.traj_extractor(video_flow_batched)
             video_flow_features = []
             
@@ -502,7 +502,7 @@ class ToraTransformer3DModel(ModelMixin, ConfigMixin, PeftAdapterMixin):
             #On redistribue les features par objet proprement
             for layer_idx, batched_feat in enumerate(batched_features_list):
                 # batched_feat a la forme ( (B * N * T_latent), C, H, W )
-                feat = rearrange(batched_feat, "(b N_plus_1 t) c h w -> N_plus_1 (b t) c h w", b=B, N=N_plus_1)
+                feat = rearrange(batched_feat, "(b n t) c h w -> n (b t) c h w", b=B, n=N_plus_1)
                 layer_features = [feat[i] for i in range(N_plus_1)]
                 video_flow_features.append(layer_features)
 
