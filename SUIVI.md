@@ -129,5 +129,9 @@ Did an easy set up of our git in the VM so that everyone can create his branch w
 - Laorine : Did a first version of the poster and sent it to Ms Messaoud.
 - Nadir : Created the basic structure of the poster and converted every figure to vectorized format.
 
+#### 13/06 :
+- Maximilien : I began working on a graphical user interface. The concept involves asking the user to enter a prompt and draw a trajectory within an intuitive application. I assessed the feasibility of the objective and the tools required, and formalized the architecture to be used (interface, canvas, .txt trajectory file, SSH connection, file transfer, video playback).
+
+
 #### 15/06 :
 - Laorine : Ms Messaoud helped me rephrase some text on the poster. She then validated it and I was able to hand in the poster.
