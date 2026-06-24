@@ -365,12 +365,12 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
            if max_val > 1e-8:
                mask[t] = mask[t] / max_val
 
-
+            """
            if t == 0:
                obj_id = len(optical_flows) + 1
                mask_vis = (mask[t] * 255).astype(np.uint8)
                cv2.imwrite(f"mask_{obj_id}_raw.png", mask_vis)
-               print("mask_raw saved for object", obj_id)
+               print("mask_raw saved for object", obj_id)"""
       
        for i in range(1, num_frames):
            optical_flow[i] = cv2.filter2D(optical_flow[i], -1, blur_kernel)
@@ -413,12 +413,12 @@ def process_traj(points_files, num_frames, video_size, device="cpu"):
        mask_ch = mask_norm.unsqueeze(-1)    # [T, H, W, 1]
 
 
-       # Save first-frame visualisation for debugging
+       """# Save first-frame visualisation for debugging
        obj_id   = i + 1
        mask_vis = (mask_ch[0, ..., 0].cpu().numpy()*255).astype(np.uint8)
        cv2.imwrite(f"mask_{obj_id}_normalized.png", mask_vis)
        print(f"[obj {obj_id}] mask saved (mask_{obj_id}_normalized.png)  "
-             f"non-zero pixels: {(mask_ch[0, ..., 0] > 0.05).sum().item()}")
+             f"non-zero pixels: {(mask_ch[0, ..., 0] > 0.05).sum().item()}")"""
 
 
        masks_tensors.append(mask_ch.to(device))
