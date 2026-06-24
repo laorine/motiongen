@@ -43,10 +43,10 @@ We realised that the space in the root is 98% used. We moved to another folder c
 - Laorine : Found a diffusers-version of Tora which is supposed to use way less VRAM. Encounterd a problem with ssh connection while downloading the weights. Was not able to reconnect for a few hours. 
 
 #### 10/04:
-Ms Messaoud tried to get us more RAM but it was not possible with the school. She showed us a new paper (Go with the Flow) which is supposed to be simpler and lighter.
+Ms Messaoud tried to get us more RAM but it was not possible with the school. She showed us a new paper [Go-with-the-Flow](https://github.com/Eyeline-Labs/Go-with-the-Flow/)  which is supposed to be simpler and lighter.
 - Laorine : Installed the local version of the new paper. Unfortunately the virtual machine interupts the creation of the interface.
 
-- Salim and Maximilien : Successfully installed the local version on their PC as it is not supposed to use any GPU. Then, tried to make it work on the machine.
+- Salim and Maximilien : Successfully installed the local version of Go-with-the-Flow on their PC as it is not supposed to use any GPU. Then, tried to make it work on the machine.
 
 - Nadir and Laorine : Tried to install again the weights for the diffusers-version of the Tora paper.
 
