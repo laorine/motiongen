@@ -140,11 +140,13 @@ Did an easy set up of our git in the VM so that everyone can create his branch w
 - Maximilien : Generated SSH keys to enable password-free access to the remote machine (allowing for automated connections within a Python script). Added public keys to the `authorized_keys` files on both the remote machine and the gateway. Configured the system for an SSH double-hop connection.
 Selected `PySide6` for the GUI and `Paramiko` for automated SSH connections.
 - Laorine : Tried changing the radius of the masks in order to debug and understand better where it is going wrong. I also normalized the masks in order to minimize the explosion or the disapearence of the objects. Did not see any significant change in the videos generated.
+- Nadir : Tried to regenerate city.mp4 using the original Tora model. It appears that in this case, our model is better that Alibaba's. Then, tried to regenerate city.mp4 using my implementation with diagonal lines (cityv2.mp4): the issue of the second trajectory assigned to the background is still here.
 
 
 #### 23/06 :
 - Maximilien : Developed an initial GUI prototype. Implemented user options to either draw a trajectory freehand or use predefined shapes (circle, rectangle, triangle, line). Implemented sampling for user-drawn trajectories (retaining a specific number of points, typically between 20 and 100, to define the path). Implemented copy/paste functionality and trajectory export to .txt format as a sequence of points (the format required by Tora).
 - Laorine : The real problem seems to really be about the background. This makes sense as the model was not train to generate only on masks that follow a trajecetory. I tried (again) the implementation of a background mask and made sure it was not taken into consideration in the trajectory merge. Still no significant change. I also did the Readme of the project to help the COPIL understand this repo.
+- Nadir : Tried to implement mask normalization in two different ways and reimplement Ms. Messaoud's formula. I then tried to generate four videos using different parameters, but all of them had the same problems as before, whith on trajectory being assigned to the background. Even reducing the radius and variance of the mask hasn't been conclusive. The generated videos are in in tora_diffusers_videos folder. V4N and V5N correspond to two different mask normalization formula, then V4.1N and V5.1N correspond to the respective mask normalization formula but with a smaller radius and sigma.
 
 
 #### 24/06 :
