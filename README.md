@@ -90,3 +90,15 @@ python inference.py \
 
 ### 4. Retrieve your video file
 scp -J <your_personal_ssh_keys> artishow_2026@137.194.176.64:/data_slow/tora/Tora/diffusers-version/output.mp4 .
+
+
+
+## Graphical User Interface
+
+see folder `graphical_user_interface`
+
+As a complementary side project, a desktop application was developed to simplify the use of Tora and make trajectory-controlled video generation more accessible. Built with `PySide6`, the interface provides an interactive 256×256 drawing canvas where users can create trajectories either freehand or through predefined geometric shapes (circle, square, triangle, and line). The application automatically resamples trajectories to a configurable number of points and allows users to preview, copy, or export them in the format expected by Tora.
+
+Beyond trajectory creation, the GUI integrates the complete inference workflow. Through an SSH/SFTP connection (with `Paramiko`) to the Télécom Paris GPU cluster, it automatically uploads the generated trajectory and text prompt, launches Tora inference on the remote machine, monitors generation progress, and downloads the resulting video once completed.
+This eliminates the need for manual command-line interaction, file transfers, and remote execution steps, providing a streamlined end-to-end environment for experimenting with trajectory-guided video generation.
+
