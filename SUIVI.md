@@ -149,4 +149,6 @@ Selected `PySide6` for the GUI and `Paramiko` for automated SSH connections.
 
 #### 24/06 :
 - Maximilien : Created a `Generate` button designed to capture the user's prompt and trajectory, transfer them to the remote machine, execute the video generation command, and retrieve the resulting video to my local PC. Made multiple attempts to successfully make the execution of the command on the remote machine work.
+Resolved a "conda not on PATH" error caused by the remote access setup.
+The GUI functions but crashes once video generation is complete.
 - Laorine : Maybe I focused to much on the traj_module (whe the method is mainly implemented). I tried to deal with the background mask before (in the transformer_3d) to try and stabilize it directly in the optical flow. Still no big changes.
