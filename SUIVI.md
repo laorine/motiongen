@@ -138,10 +138,11 @@ Did an easy set up of our git in the VM so that everyone can create his branch w
 
 #### 22/06 : 
 - Maximilien : Generated SSH keys to enable password-free access to the remote machine (allowing for automated connections within a Python script). Added public keys to the `authorized_keys` files on both the remote machine and the gateway. Configured the system for an SSH double-hop connection.
-Choix d'utilisation de PySide6 pour l'interface graphique et paramiko pour les connexions SSH automatisés.
-
+Selected PySide6 for the GUI and Paramiko for automated SSH connections.
 
 
 #### 23/06 :
+- Maximilien : Developed an initial GUI prototype. Implemented user options to either draw a trajectory freehand or use predefined shapes (circle, rectangle, triangle, line). Implemented sampling for user-drawn trajectories (retaining a specific number of points—typically between 20 and 100—to define the path). Implemented copy/paste functionality and trajectory export to .txt format as a sequence of points (the format required by Tora).
+
 
 #### 24/06 :
