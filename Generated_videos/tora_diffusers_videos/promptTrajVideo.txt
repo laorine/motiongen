@@ -203,6 +203,17 @@
 |                            |motion.                                                    |                   |
 +----------------------------+-----------------------------------------------------------+-------------------+
 |garden_new_partition_crossv1|A sunny garden with a softly blurred, completely static    |cross_a, cross_b   |
+| V4.1N                      |background of green hedges and bright flowers. A vivid red |                   |
+|                            |butterfly enters from the upper left and drifts gently down|                   |
+|                            |toward the lower right, bobbing up and down as it flies. A |                   |
+|                            |small iridescent blue dragonfly enters from the lower left |                   |
+|                            |and rises gently toward the upper right along its own wavy |                   |
+|                            |path. Their two paths cross once near the center of the    |                   |
+|                            |frame. The camera is fixed and does not move. Natural      |                   |
+|                            |daylight, high detail, realistic textures, smooth fluid    |                   |
+|                            |motion.                                                    |                   |
++----------------------------+-----------------------------------------------------------+-------------------+
+|garden_new_crossv0          |A sunny garden with a softly blurred, completely static    |cross_a, cross_b   |
 |                            |background of green hedges and bright flowers. A vivid red |                   |
 |                            |butterfly enters from the upper left and drifts gently down|                   |
 |                            |toward the lower right, bobbing up and down as it flies. A |                   |
