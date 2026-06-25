@@ -158,4 +158,4 @@ The GUI functions but crashes once video generation is complete.
 
 
 #### 25/06 : 
-- Nadir : Tried to generate a video using two trajectories (cross_a.txt and cross_b.txt) that are simple enough to not have too much problems, while being complex enough to not be assigned to the background. It's really promising, the two trajectories intersects, the two object are well assigned to the respective trajectories without any issues. 
+- Nadir : Tried to generate a video using two trajectories (cross_a.txt and cross_b.txt) that are simple enough to not have too much problems, while being complex enough to not be assigned to the background. It's really promising, the two trajectories intersects, the two objects are well assigned to the respective trajectories without any issues. 
