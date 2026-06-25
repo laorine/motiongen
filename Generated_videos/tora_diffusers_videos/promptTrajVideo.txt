@@ -224,3 +224,21 @@
 |                            |daylight, high detail, realistic textures, smooth fluid    |                   |
 |                            |motion.                                                    |                   |
 +----------------------------+-----------------------------------------------------------+-------------------+
+|seagullv0                   |A clear blue sky over a calm, completely static lake. A    |cross_a, cross_b   |
+|   Base model               |bright red autumn leaf drifts down from the upper left     |                   |
+|                            |toward the lower right, swaying gently as it falls. A small|                   |
+|                            |white seagull glides up from the lower left toward the     |                   |
+|                            |upper right along a gently waving path. Their two paths    |                   |
+|                            |cross once near the center of the frame. The camera is     |                   |
+|                            |fixed and does not move. Soft natural daylight, high       |                   |
+|                            |detail, realistic textures, smooth fluid motion.           |                   |
++----------------------------+-----------------------------------------------------------+-------------------+
+|seagullv1                   |A clear blue sky over a calm, completely static lake. A    |cross_a, cross_b   |
+| V4.1N                      |bright red autumn leaf drifts down from the upper left     |                   |
+|                            |toward the lower right, swaying gently as it falls. A small|                   |
+|                            |white seagull glides up from the lower left toward the     |                   |
+|                            |upper right along a gently waving path. Their two paths    |                   |
+|                            |cross once near the center of the frame. The camera is     |                   |
+|                            |fixed and does not move. Soft natural daylight, high       |                   |
+|                            |detail, realistic textures, smooth fluid motion.           |                   |
++----------------------------+-----------------------------------------------------------+-------------------+
