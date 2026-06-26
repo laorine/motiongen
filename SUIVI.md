@@ -158,6 +158,9 @@ The GUI functions but crashes once video generation is complete.
 
 
 #### 25/06 : 
-- Nadir : Tried to generate a video using two trajectories (cross_a.txt and cross_b.txt) that are simple enough to not have too much problems, while being complex enough to not be assigned to the background. It's really promising, the two trajectories intersects, the two objects are well assigned to the respective trajectories without any issues. In addition, using the same prompt and trajectories with the base model seems to be worse, with one of the trajectories being assigned to the background as usual. Maybe our model is better ?
+- Nadir : Tried to generate a video using two trajectories (cross_a.txt and cross_b.txt) that are simple enough to not have too much problems, while being complex enough to not be assigned to the background. It's really promising, the two trajectories intersects, the two objects are well assigned to the respective trajectories without any issues. In addition, using the same prompt and trajectories with the base model seems to be worse, with one of the trajectories being assigned to the background as usual. Maybe our model is better ? Further investigations proved that our model is indeed better than Alibaba's on specific cases. Several videos have been generated using trajectories from this "sweet spot", and proved to be more effective than the base model.
 - Maximilien : Multiple attempts to ensure the video displays correctly once generated and that the app does not freeze during generation.
+
+#### 26/06 :
+- Nadir : Generated more videos for the presentation, and updated the README.md to incorporate these new discoveries.
 
