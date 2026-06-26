@@ -6,7 +6,7 @@ This repository contains the First-Year, Second-Semester group project developed
 
 The objective of this project was to extend the capabilities of **Tora**, a trajectory-oriented video generation framework, to handle **multi-object scenarios with independent trajectories**. While the base Tora framework demonstrates high motion fidelity for single-object trajectory control, it struggles significantly when managing scenarios where multiple objects follow distinct paths simultaneously.
 
-> **Project Status:** This exploratory work concluded without a definitive performance improvement over the base model. This repository primarily documents our implementation attempts, the constraints encountered, and our analytical findings on why the proposed modifications failed at inference time.
+> **Project Status:** This exploratory work concluded without a general performance improvement over the base model, but later experiments show that the proposed method outperform the base model on specific cases. This repository primarily documents our implementation attempts, the constraints encountered, and our analytical findings on why the proposed modifications worked or failed at inference time.
 
 ---
 
@@ -46,11 +46,22 @@ This was the core custom technical implementation suggested by Ms.Messaoud:
 ![New Method Diagram](NewMethodDiag.png)
 * **Concept:** Instead of passing a combined trajectory through a single pipeline, we implemented **separate trajectory encoders** for individual object trajectories ($T_1$ and $T_2$).
 * **Spatial Masking:** It introduced trajectory-specific modulation matrices combined with spatial masks ($M_1, M_2$) designed to explicitly flag which latent regions corresponded to each specific object.
-* **Outcome:** This method reduced overall object consistency and introduced spatial ambiguity, failing to separate the paths cleanly.
+* **Routing & normalization:** The object's modulation parameters are combined by **symmetric spatial routing**: $\Delta\gamma = \sum_n M_n \odot \Delta\gamma_n$ and $\Delta\beta = \sum_n M_n \odot \Delta\beta_n$. So every object is treated equally and regions outside all masks receive no motion. The masks are normalized by being divided by $\sum_n M_n + \varepsilon$), which rescales any masked pixel to full strength and proved the most reliable for moving both objects.
+* **Initial outcome:** In its first form this method reduced overall object consistency and introduced spatial ambiguity, failing to separate the paths cleanly. Later modifications improved this.
 You can find more details in the file **`tora_new_formula.pdf`**
 
 ### Why It Didn't Work 
 The base Tora model was trained without being able to isolate or separate two simultaneous trajectories. By injecting multiple spatially isolated trajectories abruptly during inference (without fine-tuning), the latent representations were pushed completely **Out-of-Distribution (OOD)**. This sudden shift confuses the model's global self-attention mechanism, causing it to compensate by cross-attending to the isolated features and merging independent objects into a single trajectory stream.
+
+### Findings & Refinements
+
+Further experiments refined this picture and showed the method is not always a downgrade: it works under specific conditions:
+
+* **The failure is essentialy a background problem.** Because the base model was never trained on motion restrained to masks, any motion it cannot easily attach to an object leaks into the background. A trajectory that is "too simple" is especially subject to this: the model considers it as background motion, probably a common occurence in the training data, and assigns it to the background instead of an object.
+* **A trajectory-complexity "sweet spot".** In the other hand, a trajectory that is "too complex" cannot be bound to a single coherent object. Reliable trajectories requires a path complex enough not to be assigned to the background, but simple enough to remain binded to one object.
+* **The method can beat the base model.** With trajectories chosen in this sweet spot (`cross_a.txt` / `cross_b.txt`), both objects were correctly assigned to their own trajectories, while the base Tora model on the same prompt and trajectories assigned one trajectory to the background (also observed with `citybase` vs `cityv2`). In these controlled cases the routed MGF is better than the unmodified model.
+
+These results are demonstrated by the videos in `Generated_videos/tora_diffusers_videos/` (mapping in `promptTrajVideo.txt`).
 
 ---
 
