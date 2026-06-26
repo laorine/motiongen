@@ -54,7 +54,7 @@ Ms Messaoud tried to get us more RAM but it was not possible with the school. Sh
 - Laorine : The diffusers version works (yayy), did the first video generation.
 
 #### 16/04:
-- Nadir : Tried to optimize generation process with SageAttention. There was still some problems, it said that our graphic card isn't supported, but actually it should be supported. 
+- Nadir : Tried to optimize generation process with SageAttention. Used tools to restrain every package to versions before a certain date to install everything correctly, or install package one by one, but there were still some problems, it said that our graphic card isn't supported, but actually it should be supported. 
 
 
 #### 05/05:
