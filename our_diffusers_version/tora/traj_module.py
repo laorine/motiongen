@@ -357,7 +357,6 @@ class MGF(nn.Module):
             H_h, W_h = h.shape[-2:]
 
             if T_m != T or H_m != H_h or W_m != W_h:
-                import torch.nn.functional as F
                 masks_flat = rearrange(masks, "b n c t h w -> (b n) c t h w")
                 masks_flat = F.interpolate(masks_flat, size=(T, H_h, W_h), mode="trilinear", align_corners=False)
                 masks = rearrange(masks_flat, "(b n) c t h w -> b n c t h w", b=B, n=N)
@@ -370,8 +369,6 @@ class MGF(nn.Module):
                     denom = mask_sum.clamp(min=1.0)
                 elif self.mask_norm == "partition":
                     denom = mask_sum + 1e-6
-                else:
-                    raise ValueError(f"unknown mask_norm: {self.mask_norm}")
                 routing = masks_bt / denom
             else:
                 routing = masks_bt
@@ -413,8 +410,6 @@ class MGF(nn.Module):
                     else:
                         gamma_total = gamma_total * (1 - mask_n) + gamma_flow * mask_n
                         beta_total = beta_total * (1 - mask_n) + beta_flow * mask_n
-                else:
-                    raise ValueError(f"unknown routing_mode: {self.routing_mode}")
 
             h = h + self.flow_cond_norm(h) * gamma_total + beta_total
         return h
