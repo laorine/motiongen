@@ -136,17 +136,22 @@ Did an easy set up of our git in the VM so that everyone can create his branch w
 #### 15/06 :
 - Laorine : Ms Messaoud helped me rephrase some text on the poster. She then validated it and I was able to hand in the poster.
 
+### 17/06 :
+Salim : I decided to code a different implementation of ourseparated masks from Nadir and Laorine.
+
 #### 22/06 : 
 - Maximilien : Generated SSH keys to enable password-free access to the remote machine (allowing for automated connections within a Python script). Added public keys to the `authorized_keys` files on both the remote machine and the gateway. Configured the system for an SSH double-hop connection.
 Selected `PySide6` for the GUI and `Paramiko` for automated SSH connections.
 - Laorine : Tried changing the radius of the masks in order to debug and understand better where it is going wrong. I also normalized the masks in order to minimize the explosion or the disapearence of the objects. Did not see any significant change in the videos generated.
 - Nadir : Tried to regenerate city.mp4 using the original Tora model. It appears that in this case, our model is better that Alibaba's. Then, tried to regenerate city.mp4 using my implementation with diagonal lines (cityv2.mp4): the issue of the second trajectory assigned to the background is still here.
+- Salim : I continue to code an onther implementation of our separated masks.
 
 
 #### 23/06 :
 - Maximilien : Developed an initial GUI prototype. Implemented user options to either draw a trajectory freehand or use predefined shapes (circle, rectangle, triangle, line). Implemented sampling for user-drawn trajectories (retaining a specific number of points, typically between 20 and 100, to define the path). Implemented copy/paste functionality and trajectory export to .txt format as a sequence of points (the format required by Tora).
 - Laorine : The real problem seems to really be about the background. This makes sense as the model was not train to generate only on masks that follow a trajecetory. I tried (again) the implementation of a background mask and made sure it was not taken into consideration in the trajectory merge. Still no significant change. I also did the Readme of the project to help the COPIL understand this repo.
 - Nadir : Tried to implement mask normalization in two different ways and reimplement Ms. Messaoud's formula. I then tried to generate four videos using different parameters, but all of them had the same problems as before, whith on trajectory being assigned to the background. Even reducing the radius and variance of the mask hasn't been conclusive. The generated videos are in in tora_diffusers_videos folder. V4N and V5N correspond to two different mask normalization formula, then V4.1N and V5.1N correspond to the respective mask normalization formula but with a smaller radius and sigma.
+- Salim : I have finished coding my other implementation of separated masks.
 
 
 #### 24/06 :
@@ -155,6 +160,7 @@ Resolved a "conda not on PATH" error caused by the remote access setup.
 The GUI functions but crashes once video generation is complete.
 - Laorine : Maybe I focused to much on the traj_module (whe the method is mainly implemented). I tried to deal with the background mask before (in the transformer_3d) to try and stabilize it directly in the optical flow. Still no big changes.
 - Nadir : Tried to generate videos using two trajectories based on wave.txt, rotated. This time, none of the two tractories has been assigned to the background. The first video, generated using the first mask normalization method, has one object that folllows correctly the trajectory, but the second one doesn't follow anything, and the trajectory seems to be completely ignored (garden1.mp4). But the the second video, using the second mask normalization method is a lot more promising. The two trajectories are assigned to objects, even if there is still a lot of confusion and replacement (garden2.mp4). I think that a trajectory that is too simple will be likelier to be assigned to the background because of the training data, while a more complex trajectory could be too difficult to be assigned to a single object. The goal would be to find a trajectory complex enough for an object to be assigned, while being simple enough to avoid too much problems.
+- Salim : I was debugging my code.
 
 
 #### 25/06 : 
